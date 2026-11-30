@@ -1,57 +1,57 @@
 <title>GroupMatch Prototype</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a student app, friendly and quick
-   IDEA a team-picking sheet: your roster for each course, with fit shown like a scoreboard
-   PICTURE the match list itself, each classmate with a large match score and the reasons
-   COLOUR white ground, ink #17140f, vermilion #ff5a36 lead, deep ink-blue #1c2340 support, mint #1fb57a for "good"
+/* VOICE everyday: a student app, warm and a bit cheeky
+   IDEA swipe cards like student ID portraits: an illustrated person, their grades and what they're good at
+   PICTURE the top card: a drawn portrait filling the upper half, grades and strengths below
+   COLOUR white ground, ink #17140f, vermilion #ff5a36 lead, ink-blue #1c2340 support, mint for "good fit"
    TYPE Archivo 800 display + Inter text
-   LAYOUT a phone-shaped app column (max 480px) centred; on phone it fills the screen, bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121217);--page:light-dark(#f3f1ee,#0b0b0e);--ink:light-dark(#17140f,#f2efe9);--mute:light-dark(#6b665e,#a39e95);--line:light-dark(#e7e3dc,#2a2a33);--card:light-dark(#ffffff,#1a1a21);--soft:light-dark(#f7f5f1,#20202a);--red:#ff5a36;--redink:light-dark(#d93d1b,#ff7a5c);--blue:light-dark(#1c2340,#c9d0f2);--mint:light-dark(#11865a,#3fd39a);--mintbg:light-dark(#e3f6ee,#173528)}
+   LAYOUT one phone-width column centred on desktop; full screen on phone with bottom tabs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121217);--page:light-dark(#f3f1ee,#0b0b0e);--ink:light-dark(#17140f,#f2efe9);--mute:light-dark(#6b665e,#a39e95);--line:light-dark(#e7e3dc,#2a2a33);--card:light-dark(#ffffff,#1a1a21);--soft:light-dark(#f5f3ef,#22222b);--red:#ff5a36;--redink:light-dark(#d93d1b,#ff7a5c);--blue:light-dark(#1c2340,#2b3463);--mint:light-dark(#11865a,#3fd39a);--mintbg:light-dark(#e3f6ee,#173528);--warnbg:light-dark(#fff0eb,#3a1e16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-.app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column}
 @media(min-width:520px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-.top{padding:14px max(16px,env(safe-area-inset-left,0px)) 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{padding:14px 16px 6px;display:flex;align-items:center;gap:8px}
 .logo{font:800 22px/1 Archivo,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .logo i{width:26px;height:26px;border-radius:8px;background:var(--red);display:grid;place-items:center;font-style:normal;color:#fff;font-size:15px}
-.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 9px;white-space:nowrap}
 main{flex:1;padding:0 16px 96px}
 h1{font:800 30px/1.08 Archivo,sans-serif;letter-spacing:-.02em;margin:6px 0 4px}
 h2{font:700 19px/1.2 Archivo,sans-serif;letter-spacing:-.01em;margin:22px 0 10px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips.wrap{flex-wrap:wrap}
 .chip{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;white-space:nowrap;font-size:14px;font-weight:500}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.group{background:var(--blue);color:light-dark(#fff,#121217);border-radius:18px;padding:16px;margin:10px 0 6px;display:flex;gap:14px;align-items:center}
-.group b{font:700 17px/1.2 Archivo,sans-serif;display:block}
+.group{background:var(--blue);color:#fff;border-radius:16px;padding:10px 14px;margin:8px 0 0;display:flex;gap:12px;align-items:center}
+.group b{font:700 16px/1.2 Archivo,sans-serif;display:block}
 .group small{opacity:.8;font-size:13px}
-.slots{display:flex;gap:4px;margin-left:auto}
-.slots span{width:30px;height:30px;border-radius:50%;border:2px dashed currentColor;opacity:.5;display:grid;place-items:center;font-size:12px;font-weight:600}
-.slots span.f{border:2px solid #fff;opacity:1;background:var(--red);color:#fff}
+.slots{display:flex;gap:4px;margin-left:auto;flex-shrink:0}
+.slots>span{width:32px;height:32px;border-radius:50%;border:2px dashed currentColor;opacity:.45;overflow:hidden}
+.slots>span.f{border:2px solid #fff;opacity:1}
+.face{display:block;width:100%;height:100%}
+.av{width:48px;height:48px;border-radius:14px;overflow:hidden;flex-shrink:0}
 .card{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;background:var(--card);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-.av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 16px Archivo,sans-serif;color:#fff}
 .nm{font-weight:600}.nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.score{text-align:right;font:800 28px/1 Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.score small{display:block;font:500 11px Inter;color:var(--mute);letter-spacing:0}
-.why{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.score{text-align:right;font:800 24px/1 Archivo,sans-serif;white-space:nowrap}
+.score small{display:block;font:500 11px Inter;color:var(--mute)}
+.why{display:flex;flex-wrap:wrap;gap:6px}
 .why span{font-size:13px;background:var(--soft);border-radius:8px;padding:4px 8px}
 .why span.g{background:var(--mintbg);color:var(--mint)}
-.why span.w{background:light-dark(#fff0eb,#3a1e16);color:var(--redink)}
-.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
+.why span.w{background:var(--warnbg);color:var(--redink)}
+.acts{grid-column:1/-1;display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{border:none;border-radius:12px;padding:11px 16px;font-weight:600;font-size:15px;background:var(--red);color:#fff;min-height:44px}
 .btn.ghost{background:var(--soft);color:var(--ink)}
-.btn.done{background:var(--mintbg);color:var(--mint)}
-.btn:disabled{cursor:default}
-.btn.wide{width:100%}
+.btn.wide{flex:1}
 .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);transition:width .3s}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:3}
 nav button{background:none;border:none;padding:10px 4px 12px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;position:relative}
 nav button.on{color:var(--redink)}
 nav svg{width:22px;height:22px}
@@ -59,8 +59,14 @@ nav svg{width:22px;height:22px}
 .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin:8px 0}
 .opt b{display:block;font-weight:600}.opt small{color:var(--mute);font-size:14px}
 .opt.on{border-color:var(--red);background:light-dark(#fff4f0,#2a1812)}
-label.f{display:block;font-weight:600;margin:16px 0 6px}
-input[type=text]{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label.f{display:block;font-weight:600;margin:18px 0 6px}
+.hint{font-weight:400;color:var(--mute);font-size:14px}
+input[type=text],select{font:16px Inter;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row>*:first-child{flex:1}
+.row .narrow{flex:0 0 96px}
+.check{display:flex;gap:10px;align-items:center;margin-top:18px;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--red)}
 .grid{display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:13px}
 .grid .h{color:var(--mute);text-align:center;font-weight:500}
 .cell{height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
@@ -69,53 +75,59 @@ input[type=text]{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid
 .cell.theirs{background:var(--soft)}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;display:flex;gap:8px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
-.sheet>div{background:var(--bg);width:100%;max-width:480px;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+.sheet>div{background:var(--bg);width:100%;max-width:480px;max-height:90%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px;margin:0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
-.empty{text-align:center;color:var(--mute);padding:28px 10px;border:1.5px dashed var(--line);border-radius:18px}
+.empty{text-align:center;color:var(--mute);padding:28px 16px;border:1.5px dashed var(--line);border-radius:18px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
-.deck{position:relative;height:clamp(340px,calc(100svh - 400px),540px);margin:12px 0 16px}
-.sw{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.14);display:flex;flex-direction:column;touch-action:none;user-select:none;transition:transform .28s ease,opacity .28s;cursor:grab}
-.sw.back{transform:scale(.94) translateY(14px);opacity:.75;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw;text-align:center}
+/* swipe deck */
+.deck{position:relative;height:clamp(400px,calc(100svh - 330px),600px);margin:12px 0 14px}
+.sw{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.12);display:flex;flex-direction:column;touch-action:none;user-select:none;transition:transform .28s ease,opacity .28s;cursor:grab}
+.sw.back{transform:scale(.95) translateY(12px);opacity:.7;pointer-events:none}
 .sw.drag{transition:none;cursor:grabbing}
-.hero{flex:1;min-height:110px;position:relative;display:grid;place-items:center;color:#fff;font:800 clamp(64px,22vw,112px)/1 Archivo,sans-serif;letter-spacing:-.04em;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 14px,transparent 14px 28px)}
-.hero span{position:relative}
-.pct{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.35);border-radius:99px;padding:6px 12px;font:800 18px Archivo,sans-serif;letter-spacing:0}
-.stamp{position:absolute;top:26px;font:800 30px Archivo,sans-serif;letter-spacing:.02em;background:#fff;border:4px solid;border-radius:10px;padding:2px 12px;opacity:0;z-index:2}
-.stamp.yes{left:18px;color:#11865a;transform:rotate(-14deg)}
-.stamp.no{right:18px;color:#d93d1b;transform:rotate(14deg)}
-.info{padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
-.info h3{margin:0;font:800 24px/1.1 Archivo,sans-serif;letter-spacing:-.01em}
-.info .deg{color:var(--mute);font-size:14px;grid-column:1}
-.info .why{margin-top:10px}
-.ib{grid-row:1/3;grid-column:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font:700 16px Georgia,serif}
+.pic{flex:1 1 40%;min-height:120px;position:relative;overflow:hidden}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.fit{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);color:#17140f;border-radius:99px;padding:5px 11px;font:700 14px Inter}
+.stamp{position:absolute;top:22px;font:800 28px Archivo,sans-serif;background:#fff;border:4px solid;border-radius:10px;padding:2px 12px;opacity:0;z-index:2}
+.stamp.yes{left:16px;color:#11865a;transform:rotate(-14deg)}
+.stamp.no{right:16px;color:#d93d1b;transform:rotate(14deg)}
+.info{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.nmrow{display:flex;align-items:center;gap:10px}
+.nmrow h3{margin:0;font:800 24px/1.1 Archivo,sans-serif;letter-spacing:-.01em;flex:1}
+.nmrow h3 small{font:500 15px Inter;color:var(--mute);margin-left:6px}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font:700 15px Georgia,serif;flex-shrink:0}
+.grades{display:flex;flex-wrap:wrap;gap:6px}
+.grades span{font-size:13px;border:1.5px solid var(--ink);border-radius:8px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.grades span.gpa{background:var(--ink);color:var(--bg)}
+.grades span.hid{border-style:dashed;border-color:var(--mute);color:var(--mute);font-weight:500}
+.bio{margin:0;font-size:15px;line-height:1.4}
+.good{font-size:14px;color:var(--mute)}
+.good b{color:var(--ink);font-weight:600}
 .ctl{display:flex;justify-content:center;gap:20px;align-items:center}
-.rb{width:66px;height:66px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.1)}
-.rb.s{width:48px;height:48px}
-.rb svg{width:30px;height:30px}.rb.s svg{width:22px;height:22px}
+.rb{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.rb.s{width:46px;height:46px}
+.rb svg{width:28px;height:28px}.rb.s svg{width:22px;height:22px}
 .rb:active{transform:scale(.92)}
-.rb:disabled{opacity:.35}
-.compact{padding:10px 14px;margin:6px 0 0}
-.match{position:fixed;inset:0;z-index:8;background:linear-gradient(160deg,#ff5a36,#c81e5b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px max(16px,5vw)}
+.rb:disabled{opacity:.35;cursor:default}
+.match{position:fixed;inset:0;z-index:8;background:#ff5a36;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px max(16px,5vw)}
 .match h1{font-size:clamp(46px,14vw,68px);font-style:italic;transform:rotate(-4deg);margin:0}
-.match p{max-width:320px;opacity:.95}
+.match p{max-width:320px}
 .pair{display:flex;margin:26px 0 18px}
-.pair .av{width:112px;height:112px;border-radius:50%;font-size:40px;border:4px solid #fff}
-.pair .av+.av{margin-left:-20px}
-.match .btn{background:#fff;color:#c81e5b;width:min(320px,100%);margin:6px 0}
+.pair>div{width:116px;height:116px;border-radius:50%;overflow:hidden;border:4px solid #fff}
+.pair>div+div{margin-left:-20px}
+.match .btn{background:#fff;color:#d93d1b;width:min(320px,100%);margin:6px 0}
 .match .btn.ghost{background:transparent;color:#fff;border:2px solid #fff}
 @media(prefers-reduced-motion:reduce){.sw{transition:none}}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;white-space:nowrap}
 </style>
 
 <div class="app">
-  <header class="top"><div class="logo"><i>G</i>GroupMatch</div><span class="tag">Prototype · sample data</span></header>
+  <header class="top"><div class="logo"><i>G</i>GroupMatch</div></header>
   <main id="view"></main>
   <nav id="nav">
-    <button data-t="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Swipe</button>
+    <button data-t="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 16h6"/></svg>Swipe</button>
     <button data-t="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v10H8l-4 4z"/></svg>Requests</button>
-    <button data-t="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>My profile</button>
+    <button data-t="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
   </nav>
 </div>
 <div id="layer"></div>
@@ -123,96 +135,124 @@ input[type=text]{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid
 <script>
 {
 const COURSES=["Statistics I","Intro to Programming","Microeconomics","Marketing Fundamentals"];
-const GOALS=[["Just pass","Pass and move on"],["Solid grade","Decent result, balanced effort"],["High grade","Willing to put in real work"],["Top of class","Aiming for the best grade possible"]];
-const PACE=[["Early bird","Start right away, finish ahead"],["Steady","Regular work each week"],["Last minute","Best under deadline pressure"]];
+const GOALS=[["Just pass","Pass it and move on"],["Solid grade","A decent grade, balanced effort"],["High grade","Happy to put in real work"],["Top of class","Going for the best grade possible"]];
+const GOALTXT=["just wants to pass","wants a solid grade","wants a high grade","is going for top marks"];
+const PACE=[["Early bird","Start right away, finish ahead"],["Steady","A bit every week"],["Last minute","Best under deadline pressure"]];
 const MEET=["In person","Online","Either"];
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Weekend"],TIMES=["Morning","Afternoon","Evening"];
-const SKILLS=["Coding","Writing","Design","Presenting","Research","Data & stats","Organizing"];
-const COLORS=["#ff5a36","#1c2340","#1fb57a","#7a4cd9","#e0a100","#0f8fb3","#d6336c"];
-const slots=s=>s.split(" ");
+const SUGGEST=["Coding","Writing","Slides & design","Presenting","Research","Excel","Statistics","Organizing","Editing","Video"];
+const SCALES=[4,10,20,100];
+const sl=s=>s.split(" ");
+/* f = [skin, hair colour, hair style, background, shirt, glasses] */
 const PEOPLE=[
- {id:1,name:"Maria Santos",deg:"Economics, 1st year",goal:3,pace:0,meet:2,skills:["Data & stats","Organizing"],av:slots("Mon-0 Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0"),courses:[0,2,3],bio:"Like to split tasks on day one and use a shared doc."},
- {id:2,name:"Tom Becker",deg:"Management, 1st year",goal:1,pace:2,meet:1,skills:["Presenting"],av:slots("Tue-2 Wed-2 Thu-2 Weekend-1 Weekend-2"),courses:[0,3],bio:"Work part-time, so evenings and online work best."},
- {id:3,name:"Aisha Khan",deg:"Computer Science, 1st year",goal:3,pace:1,meet:0,skills:["Coding","Research"],av:slots("Mon-1 Tue-0 Tue-1 Wed-1 Thu-0 Thu-1"),courses:[0,1],bio:"Happy to take the technical parts, need help with slides."},
- {id:4,name:"Lucas Moreau",deg:"Economics, 1st year",goal:2,pace:1,meet:2,skills:["Writing","Research"],av:slots("Mon-1 Tue-1 Wed-1 Fri-1 Fri-2"),courses:[0,2],bio:"Good at turning messy notes into a clean report."},
- {id:5,name:"Sofia Rossi",deg:"Marketing, 1st year",goal:2,pace:0,meet:0,skills:["Design","Presenting"],av:slots("Mon-0 Tue-0 Wed-0 Thu-0 Fri-0"),courses:[3,2],bio:"I make the slides look good and like presenting."},
- {id:6,name:"Daniel Okafor",deg:"Computer Science, 1st year",goal:2,pace:1,meet:2,skills:["Coding","Data & stats"],av:slots("Mon-1 Wed-1 Thu-1 Thu-2 Weekend-1"),courses:[1,0],bio:"Python and spreadsheets. Prefer clear deadlines."},
- {id:7,name:"Emma Lindqvist",deg:"Management, 1st year",goal:0,pace:2,meet:1,skills:["Writing"],av:slots("Weekend-0 Weekend-1 Fri-2"),courses:[3,2,0],bio:"Busy semester, looking for a low-key group."},
- {id:8,name:"Ravi Patel",deg:"Economics, 1st year",goal:3,pace:0,meet:0,skills:["Data & stats","Research","Writing"],av:slots("Mon-0 Mon-1 Tue-1 Wed-0 Thu-1 Fri-1"),courses:[0,2],bio:"Aiming for top marks. I plan everything in week one."},
- {id:9,name:"Chloé Martin",deg:"Computer Science, 1st year",goal:1,pace:1,meet:1,skills:["Design","Coding"],av:slots("Tue-2 Wed-2 Thu-2 Mon-2"),courses:[1,3],bio:"UI and front-end. Online calls work best for me."},
- {id:10,name:"Jonas Weber",deg:"Management, 1st year",goal:2,pace:2,meet:2,skills:["Presenting","Organizing"],av:slots("Tue-1 Wed-1 Thu-1 Fri-1"),courses:[3,0,1],bio:"Can keep a group on track, slightly late starter."}
+ {id:1,name:"Maria Santos",deg:"Economics",yr:"1st year",goal:3,pace:0,meet:2,good:["Excel","Organizing","Statistics"],av:sl("Mon-0 Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0"),courses:[0,2,3],avg:3.8,sc:4,best:[["Calculus","A"],["Statistics","A-"]],bio:"I make a shared doc on day one and colour-code it. Sorry in advance 😅",f:["#c68a62","#2b1a12","long","#ffd166","#ef476f",0]},
+ {id:2,name:"Tom Becker",deg:"Management",yr:"1st year",goal:1,pace:2,meet:1,good:["Presenting"],av:sl("Tue-2 Wed-2 Thu-2 Weekend-1 Weekend-2"),courses:[0,3],avg:2.9,sc:4,best:[["Marketing","B+"]],bio:"work weekends at a café so evenings/online pls. I'll happily do the talking in presentations",f:["#f1c7a5","#c98a3d","short","#9bd3f0","#2f6f4f",0]},
+ {id:3,name:"Aisha Khan",deg:"Computer Science",yr:"1st year",goal:3,pace:1,meet:0,good:["Coding","Research"],av:sl("Mon-1 Tue-0 Tue-1 Wed-1 Thu-0 Thu-1"),courses:[0,1],avg:3.9,sc:4,best:[["Programming","A"],["Linear Algebra","A"]],bio:"I'll do the code, you do the slides? deal",f:["#8d5a3b","#141414","bun","#c3b6f4","#1c2340",1]},
+ {id:4,name:"Lucas Moreau",deg:"Economics",yr:"1st year",goal:2,pace:1,meet:2,good:["Writing","Editing","Research"],av:sl("Mon-1 Tue-1 Wed-1 Fri-1 Fri-2"),courses:[0,2],avg:3.4,sc:4,best:[["Academic Writing","A-"],["Microeconomics","B+"]],bio:"give me messy notes, I'll give you back a clean report. I also bring snacks",f:["#f3d2b8","#6b3e26","curly","#ffb4a2","#3a86ff",0]},
+ {id:5,name:"Sofia Rossi",deg:"Marketing",yr:"1st year",goal:2,pace:0,meet:0,good:["Slides & design","Presenting"],av:sl("Mon-0 Tue-0 Wed-0 Thu-0 Fri-0"),courses:[3,2],avg:3.3,sc:4,best:[["Design Basics","A"],["Marketing","A-"]],bio:"if the slides are ugly I will fix them. presenting doesn't scare me",f:["#e8b896","#1f1410","long","#b8e0c8","#ff7f50",0]},
+ {id:6,name:"Daniel Okafor",deg:"Computer Science",yr:"1st year",goal:2,pace:1,meet:2,good:["Coding","Excel","Statistics"],av:sl("Mon-1 Wed-1 Thu-1 Thu-2 Weekend-1"),courses:[1,0],avg:3.5,sc:4,best:[["Programming","A"],["Calculus","B+"]],bio:"python + spreadsheets. just tell me the deadline and I'm there",f:["#5c3a24","#111","buzz","#ffe08a","#e63946",0]},
+ {id:7,name:"Emma Lindqvist",deg:"Management",yr:"1st year",goal:0,pace:2,meet:1,good:["Writing"],av:sl("Weekend-0 Weekend-1 Fri-2"),courses:[3,2,0],avg:null,sc:4,best:[],bio:"busy semester tbh. looking for a chill group that still gets it done",f:["#f6dcc8","#e9c46a","long","#cdb4db","#264653",0]},
+ {id:8,name:"Ravi Patel",deg:"Economics",yr:"1st year",goal:3,pace:0,meet:0,good:["Statistics","Research","Writing"],av:sl("Mon-0 Mon-1 Tue-1 Wed-0 Thu-1 Fri-1"),courses:[0,2],avg:3.9,sc:4,best:[["Statistics","A"],["Microeconomics","A"]],bio:"aiming high this year. I plan everything in week one, you've been warned",f:["#a86b45","#1a1a1a","short","#a0e7e5","#6a4c93",1]},
+ {id:9,name:"Chloé Martin",deg:"Computer Science",yr:"1st year",goal:1,pace:1,meet:1,good:["Coding","Slides & design"],av:sl("Tue-2 Wed-2 Thu-2 Mon-2"),courses:[1,3],avg:3.1,sc:4,best:[["Web Development","A-"]],bio:"front-end and UI person. calls > meetings",f:["#f3d2b8","#8c2f39","bun","#ffd6e0","#2a9d8f",0]},
+ {id:10,name:"Jonas Weber",deg:"Management",yr:"1st year",goal:2,pace:2,meet:2,good:["Presenting","Organizing"],av:sl("Tue-1 Wed-1 Thu-1 Fri-1"),courses:[3,0,1],avg:3.2,sc:4,best:[["Public Speaking","A"],["Management","B+"]],bio:"I'll keep everyone on track (bit of a late starter myself lol)",f:["#eac4a4","#4a3020","curly","#bde0fe","#fb8500",0]}
 ];
-const DEMO={name:"Alex",courses:[0,1,3],goal:2,pace:1,meet:2,av:slots("Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0"),skills:["Writing","Organizing"]};
-const FRESH=()=>({me:JSON.parse(JSON.stringify(DEMO)),course:0,sent:{},groups:{},incoming:[{pid:8,course:0,msg:"Hi! Saw we have similar goals for Statistics. Want to team up?"},{pid:5,course:3,msg:"Need someone who writes well for the Marketing report :)"}],tab:"discover",passed:{},hist:[]});
+const ME_F=["#d9a27e","#3b2416","short","#ffcad4","#1c2340",0];
+const DEMO={name:"Alex",courses:[0,1,3],goal:2,pace:1,meet:2,av:sl("Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0"),good:["Writing","Organizing"],avg:"3.4",sc:4,best:[["Academic Writing","A-"],["",""],["",""]],show:true};
+const FRESH=()=>({me:JSON.parse(JSON.stringify(DEMO)),course:0,sent:{},passed:{},hist:[],groups:{},incoming:[{pid:8,course:0,msg:"hey! saw we both want a good grade in stats, team up?"},{pid:5,course:3,msg:"need someone who can write for the marketing report :)"}],tab:"discover"});
 let S;
-try{S=JSON.parse(localStorage.getItem("gm-proto"))}catch(e){}
+try{S=JSON.parse(localStorage.getItem("gm-proto3"))}catch(e){}
 if(!S||!S.me)S=FRESH();
-S.passed=S.passed||{};S.hist=S.hist||[];
-const save=()=>{try{localStorage.setItem("gm-proto",JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem("gm-proto3",JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
-const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
-const pc=id=>COLORS[id%COLORS.length];
 const P=id=>PEOPLE.find(p=>p.id===id);
-const MAX=4;
+const first=n=>n.split(" ")[0];
+const MAX=4,K=(c,id)=>c+"-"+id;
+const lc=a=>a.map(x=>x.toLowerCase());
 
+function face(f,crop){
+  const [sk,hc,st,bg,sh,gl]=f;
+  const back=st==="long"?`<path d="M26 52Q24 18 50 18Q76 18 74 52L78 96H22Z" fill="${hc}"/>`:"";
+  const front={short:`<path d="M29 44Q29 19 50 19Q72 19 71 44Q64 30 51 30Q38 31 29 44Z" fill="${hc}"/>`,
+    long:`<path d="M29 48Q27 19 50 19Q73 19 71 48Q66 30 53 28Q40 34 29 48Z" fill="${hc}"/>`,
+    bun:`<circle cx="50" cy="15" r="9" fill="${hc}"/><path d="M29 44Q29 20 50 20Q71 20 71 44Q62 29 50 29Q38 29 29 44Z" fill="${hc}"/>`,
+    curly:[[32,36],[36,27],[44,22],[53,21],[62,24],[68,32],[70,40],[30,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${hc}"/>`).join(""),
+    buzz:`<path d="M31 40Q32 22 50 22Q68 22 69 40Q60 31 50 31Q40 31 31 40Z" fill="${hc}" opacity=".9"/>`}[st];
+  return `<svg class="face" viewBox="0 0 100 100" preserveAspectRatio="${crop?"xMidYMax meet":"xMidYMid meet"}" aria-hidden="true">
+    <rect x="-100" y="-100" width="300" height="300" fill="${bg}"/>${back}
+    <path d="M16 104Q18 76 50 74Q82 76 84 104Z" fill="${sh}"/><path d="M42 74Q50 82 58 74" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="2"/>
+    <rect x="43" y="60" width="14" height="16" rx="6" fill="${sk}"/>
+    <ellipse cx="50" cy="46" rx="20" ry="23" fill="${sk}"/>${front}
+    <circle cx="42" cy="49" r="2.3" fill="#1a1a1a"/><circle cx="58" cy="49" r="2.3" fill="#1a1a1a"/>
+    <circle cx="37" cy="56" r="3.2" fill="#ff7b6b" opacity=".3"/><circle cx="63" cy="56" r="3.2" fill="#ff7b6b" opacity=".3"/>
+    <path d="M44 58Q50 63 56 58" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+    ${gl?'<g fill="none" stroke="#1a1a1a" stroke-width="1.6"><circle cx="42" cy="49" r="6.5"/><circle cx="58" cy="49" r="6.5"/><path d="M48.5 49h3"/></g>':""}</svg>`;
+}
+const fOf=id=>id===0?ME_F:P(id).f;
+
+const norm=(a,sc)=>a==null||a===""||isNaN(+a)?null:+a/sc;
+const gpaTxt=(a,sc)=>sc===4?"GPA "+a:a+"/"+sc;
 function match(me,p){
   const gd=Math.abs(me.goal-p.goal),pd=Math.abs(me.pace-p.pace);
-  const shared=p.av.filter(x=>me.av.includes(x)).length;
-  const brings=p.skills.filter(x=>!me.skills.includes(x));
+  const sharedK=p.av.filter(x=>me.av.includes(x));
+  const days=[...new Set(sharedK.map(k=>k.split("-")[0]))];
+  const brings=p.good.filter(x=>!lc(me.good).includes(x.toLowerCase()));
   const meetOk=me.meet===2||p.meet===2||me.meet===p.meet;
-  const score=Math.round(40*(1-gd/3)+15*(1-pd/2)+(meetOk?10:3)+25*Math.min(1,shared/4)+10*Math.min(1,brings.length/2));
-  const why=[];
-  if(gd===0)why.push(["g","Same goal: "+GOALS[p.goal][0]]);else if(gd>=2)why.push(["w","Different goal: "+GOALS[p.goal][0]]);else why.push(["","Close goal: "+GOALS[p.goal][0]]);
-  if(shared>=3)why.push(["g",shared+" shared time slots"]);else if(shared===0)why.push(["w","No shared free time"]);else why.push(["",shared+" shared time slot"+(shared>1?"s":"")]);
-  if(pd===0)why.push(["g","Same pace: "+PACE[p.pace][0]]);else if(pd===2)why.push(["w","Pace: "+PACE[p.pace][0]]);
-  if(brings.length)why.push(["","Brings "+brings.join(", ")]);
-  if(!meetOk)why.push(["w","Prefers "+MEET[p.meet].toLowerCase()]);
-  return {score,why,shared};
+  const a=norm(me.avg,me.sc),b=norm(p.avg,p.sc);
+  const gp=a==null||b==null?.6:Math.max(0,1-Math.abs(a-b)*4);
+  const score=Math.round(30*(1-gd/3)+15*(1-pd/2)+(meetOk?10:3)+25*Math.min(1,sharedK.length/4)+10*Math.min(1,brings.length/2)+10*gp);
+  const n=first(p.name),why=[];
+  if(gd===0)why.push(["g","You both want the same grade"]);else if(gd>=2)why.push(["w",n+" "+GOALTXT[p.goal]]);
+  if(days.length>=2)why.push(["g","Free when you are ("+days.slice(0,3).join(", ")+")"]);else if(!days.length)why.push(["w","Never free when you are"]);
+  if(pd===2)why.push(["w",p.pace===2?"Leaves things to the last minute":"Likes to start super early"]);
+  if(!meetOk)why.push(["w","Only wants to meet "+MEET[p.meet].toLowerCase()]);
+  return {score,why,brings};
 }
 
 const myGroup=c=>S.groups[c]||[];
-function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function gradesRow(p){
+  if(p.avg==null&&!p.best.length)return `<div class="grades"><span class="hid">Grades hidden</span></div>`;
+  return `<div class="grades">${p.avg!=null?`<span class="gpa">${esc(gpaTxt(p.avg,p.sc))}</span>`:""}${p.best.filter(b=>b[0]).map(([s,g])=>`<span>${esc(g)} in ${esc(s)}</span>`).join("")}</div>`;
+}
 
 function groupCard(c){
   const g=myGroup(c);
-  const dots=Array.from({length:MAX},(_,i)=>i===0?'<span class="f">You</span>':g[i-1]?`<span class="f" style="background:${pc(g[i-1])}">${ini(P(g[i-1]).name)}</span>`:"<span></span>").join("");
-  const names=g.length?"With "+g.map(id=>P(id).name.split(" ")[0]).join(", "):"No teammates yet";
-  return `<div class="group"><div><b>Your ${esc(COURSES[c])} group</b><small>${names} · ${g.length+1}/${MAX}</small></div><div class="slots">${dots}</div></div>`;
+  const dots=Array.from({length:MAX},(_,i)=>i===0?`<span class="f">${face(ME_F)}</span>`:g[i-1]?`<span class="f">${face(fOf(g[i-1]))}</span>`:"<span></span>").join("");
+  const names=g.length?"With "+g.map(id=>first(P(id).name)).join(", "):"Just you so far";
+  return `<div class="group"><div><b>${esc(COURSES[c])} group</b><small>${names} · ${g.length+1}/${MAX}</small></div><div class="slots">${dots}</div></div>`;
 }
 
-const K=(c,id)=>c+"-"+id;
 const deckFor=c=>PEOPLE.filter(p=>p.courses.includes(c)&&!myGroup(c).includes(p.id)&&!S.sent[K(c,p.id)]&&!S.passed[K(c,p.id)]).map(p=>({p,m:match(S.me,p)})).sort((a,b)=>b.m.score-a.m.score);
-const hero=c=>`background:linear-gradient(160deg,${c},color-mix(in srgb,${c} 55%,#000))`;
 function swCard({p,m},back){
   return `<div class="sw ${back?"back":""}" ${back?"":`id="top" data-id="${p.id}"`}>
-    <div class="hero" style="${hero(pc(p.id))}"><span>${ini(p.name)}</span><div class="pct">${m.score}% match</div>
-      <div class="stamp yes">TEAM UP</div><div class="stamp no">PASS</div></div>
-    <div class="info"><h3>${esc(p.name.split(" ")[0])}, ${esc(p.deg.split(",")[1]||"")}</h3><button class="ib" data-open="${p.id}" aria-label="More about ${esc(p.name)}">i</button>
-      <div class="deg">${esc(p.deg.split(",")[0])} · ${esc(p.bio)}</div>
-      <div class="why" style="grid-column:1/-1">${m.why.slice(0,4).map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join("")}</div></div></div>`;
+    <div class="pic">${face(p.f,1)}<div class="fit">${m.score}% fit</div><div class="stamp yes">TEAM UP</div><div class="stamp no">NOPE</div></div>
+    <div class="info"><div class="nmrow"><h3>${esc(first(p.name))}<small>${esc(p.deg)} · ${esc(p.yr)}</small></h3><button class="ib" data-open="${p.id}" aria-label="More about ${esc(p.name)}">i</button></div>
+      ${gradesRow(p)}
+      <p class="bio">${esc(p.bio)}</p>
+      <div class="good">Good at <b>${p.good.map(esc).join(", ")}</b></div>
+      ${m.why.length?`<div class="why">${m.why.slice(0,2).map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join("")}</div>`:""}</div></div>`;
 }
 function discover(){
   const c=S.course,full=myGroup(c).length+1>=MAX,deck=deckFor(c);
   const chips=S.me.courses.map(i=>`<button class="chip ${i===c?"on":""}" data-course="${i}">${esc(COURSES[i])}</button>`).join("");
   let stack;
-  if(full)stack=`<div class="empty" style="height:100%;display:grid;place-content:center"><b style="font:800 24px Archivo">Your group is complete!</b><p>4 out of 4 for ${esc(COURSES[c])}. Pick another course above.</p></div>`;
-  else if(!deck.length)stack=`<div class="empty" style="height:100%;display:grid;place-content:center;gap:10px"><b style="font:800 22px Archivo">You've seen everyone</b><span>No more classmates in ${esc(COURSES[c])} right now.</span><button class="btn ghost" data-go="again">Show people I passed</button></div>`;
+  if(full)stack=`<div class="empty" style="height:100%;display:grid;place-content:center"><b style="font:800 24px Archivo">Group complete 🎉</b><p>That's 4 of 4 for ${esc(COURSES[c])}. Pick another course above.</p></div>`;
+  else if(!deck.length)stack=`<div class="empty" style="height:100%;display:grid;place-content:center;gap:10px"><b style="font:800 22px Archivo">That's everyone for now</b><span>No one else in ${esc(COURSES[c])} is looking right now.</span><button class="btn ghost" data-go="again">See the people I skipped</button></div>`;
   else stack=(deck[1]?swCard(deck[1],1):"")+swCard(deck[0]);
   const off=full||!deck.length;
-  return `<div class="chips">${chips}</div>${groupCard(c).replace('class="group"','class="group compact"')}
+  return `<div class="chips">${chips}</div>${groupCard(c)}
     <div class="deck">${stack}</div>
     <div class="ctl"><button class="rb s" data-go="undo" aria-label="Undo" ${S.hist.length?"":"disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="#e0a100" stroke-width="2.4" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-      <button class="rb" data-sw="-1" aria-label="Pass" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#d93d1b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="rb" data-sw="-1" aria-label="Skip" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#d93d1b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button class="rb" data-sw="1" aria-label="Team up" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#11865a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>
       <button class="rb s" data-open="${deck[0]&&!off?deck[0].p.id:""}" aria-label="Profile" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#1c6fd6" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>`;
 }
 function teamUp(id,c){
-  const p=P(id);
   $("#layer").innerHTML=`<div class="match"><h1>It's a team-up!</h1>
-    <p>You and ${esc(p.name.split(" ")[0])} both want to work together on ${esc(COURSES[c])}.</p>
-    <div class="pair"><div class="av" style="background:var(--blue)">${esc(ini(S.me.name))}</div><div class="av" style="${hero(pc(id))}">${ini(p.name)}</div></div>
-    <button class="btn" data-go="hi">Say hi</button><button class="btn ghost" data-close="1">Keep swiping</button></div>`;
+    <p>You and ${esc(first(P(id).name))} both swiped right for ${esc(COURSES[c])}.</p>
+    <div class="pair"><div>${face(ME_F)}</div><div>${face(fOf(id))}</div></div>
+    <button class="btn" data-go="hi">Say hi 👋</button><button class="btn ghost" data-close="1">Keep swiping</button></div>`;
 }
 function swipe(dir){
   const el=$("#top");if(!el)return;
@@ -221,11 +261,10 @@ function swipe(dir){
   setTimeout(()=>{
     if(dir<0){S.passed[k]=1;S.hist.push(k)}
     else if(match(S.me,P(id)).score>=70){(S.groups[c]=S.groups[c]||[]).push(id);teamUp(id,c)}
-    else{S.sent[k]=1;S.hist.push(k);toast("Invite sent. We'll tell you if "+P(id).name.split(" ")[0]+" swipes back")}
+    else{S.sent[k]=1;S.hist.push(k);toast("Sent! We'll let you know if "+first(P(id).name)+" swipes back")}
     render();
   },260);
 }
-/* drag to swipe */
 let drag=null;
 document.addEventListener("pointerdown",e=>{const el=e.target.closest("#top");if(!el||e.target.closest("button"))return;drag={el,x:e.clientX,y:e.clientY,dx:0};el.classList.add("drag");el.setPointerCapture(e.pointerId)});
 document.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dx=dx;
@@ -233,62 +272,75 @@ document.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-d
   drag.el.querySelector(".yes").style.opacity=Math.max(0,dx/90);drag.el.querySelector(".no").style.opacity=Math.max(0,-dx/90)});
 document.addEventListener("pointerup",e=>{if(!drag)return;const {el,dx}=drag;drag=null;el.classList.remove("drag");
   if(Math.abs(dx)>100)swipe(Math.sign(dx));else{el.style.transform="";el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0)}});
-document.addEventListener("keydown",e=>{if(S.tab!=="discover"||$("#layer").innerHTML)return;if(e.key==="ArrowRight")swipe(1);if(e.key==="ArrowLeft")swipe(-1)});
+document.addEventListener("keydown",e=>{if(S.tab!=="discover"||$("#layer").innerHTML||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")swipe(1);if(e.key==="ArrowLeft")swipe(-1)});
 
 function requests(){
-  const inc=S.incoming.map((r,i)=>{const p=P(r.pid),m=match(S.me,p);return `<div class="card"><div class="av" style="background:${pc(p.id)}">${ini(p.name)}</div>
-    <div class="nm">${esc(p.name)}<small>${esc(COURSES[r.course])}</small></div><div class="score">${m.score}%<small>match</small></div>
-    <div class="why"><span>"${esc(r.msg)}"</span></div>
-    <div class="acts"><button class="btn" data-acc="${i}">Accept</button><button class="btn ghost" data-dec="${i}">Decline</button><button class="btn ghost" data-open="${p.id}">Profile</button></div></div>`}).join("");
-  const sent=Object.keys(S.sent).map(k=>{const [c,id]=k.split("-").map(Number),p=P(id);return `<div class="card"><div class="av" style="background:${pc(id)}">${ini(p.name)}</div><div class="nm">${esc(p.name)}<small>${esc(COURSES[c])}</small></div><div class="score" style="font-size:13px;color:var(--mute)">Waiting for<br>a swipe back</div></div>`}).join("");
+  const inc=S.incoming.map((r,i)=>{const p=P(r.pid),m=match(S.me,p);return `<div class="card"><div class="av">${face(p.f)}</div>
+    <div class="nm">${esc(p.name)}<small>${esc(COURSES[r.course])}</small></div><div class="score">${m.score}%<small>fit</small></div>
+    <div style="grid-column:1/-1;margin-top:6px">${gradesRow(p)}<p class="bio" style="margin-top:8px">"${esc(r.msg)}"</p></div>
+    <div class="acts"><button class="btn" data-acc="${i}">Team up</button><button class="btn ghost" data-dec="${i}">No thanks</button><button class="btn ghost" data-open="${p.id}">Profile</button></div></div>`}).join("");
+  const sent=Object.keys(S.sent).map(k=>{const [c,id]=k.split("-").map(Number),p=P(id);return `<div class="card"><div class="av">${face(p.f)}</div><div class="nm">${esc(p.name)}<small>${esc(COURSES[c])}</small></div><div class="score" style="font:500 13px Inter;color:var(--mute)">Waiting…</div></div>`}).join("");
   const groups=S.me.courses.filter(c=>myGroup(c).length).map(groupCard).join("");
-  return `<h1>Requests</h1><p class="sub">Accept an invite and you're in the same group.</p>
-    <h2>Invites for you</h2>${inc||'<div class="empty">No new invites.</div>'}
-    <h2>You invited</h2>${sent||'<div class="empty">You haven\'t invited anyone yet. Try swiping right on someone.</div>'}
+  return `<h1>Requests</h1>
+    <h2>They want you</h2>${inc||'<div class="empty">Nothing new. Go swipe!</div>'}
+    <h2>You swiped right on</h2>${sent||'<div class="empty">Nobody waiting on a reply.</div>'}
     ${groups?"<h2>Your groups</h2>"+groups:""}`;
 }
 
 function availGrid(mine,theirs,edit){
   let h='<div class="grid"><span></span>'+TIMES.map(t=>`<span class="h">${t}</span>`).join("");
-  DAYS.forEach((d,di)=>{h+=`<span>${d}</span>`;TIMES.forEach((t,ti)=>{const k=d+"-"+ti,a=mine.includes(k),b=theirs&&theirs.includes(k);
-    h+=`<${edit?"button":"span"} class="cell ${theirs?(a&&b?"both":b?"theirs":""):(a?"on":"")}" ${edit?`data-slot="${k}" aria-pressed="${a}" aria-label="${d} ${t}"`:""}></${edit?"button":"span"}>`})});
+  DAYS.forEach(d=>{h+=`<span>${d}</span>`;TIMES.forEach((t,ti)=>{const k=d+"-"+ti,a=mine.includes(k),b=theirs&&theirs.includes(k);
+    h+=edit?`<button class="cell ${a?"on":""}" data-slot="${k}" aria-pressed="${a}" aria-label="${d} ${t}"></button>`:`<span class="cell ${theirs?(a&&b?"both":b?"theirs":""):(a?"on":"")}"></span>`})});
   return h+"</div>";
 }
+const meCard=()=>({avg:S.me.show&&S.me.avg!==""?S.me.avg:null,sc:S.me.sc,best:S.me.show?S.me.best.filter(b=>b[0]):[]});
 
 function profile(){
   const m=S.me;
-  return `<h1>${esc(m.name)}</h1><p class="sub">This is what classmates see when they look at you.</p>
-    <dl class="kv"><dt>Goal</dt><dd>${GOALS[m.goal][0]}</dd><dt>Pace</dt><dd>${PACE[m.pace][0]}</dd><dt>Meet</dt><dd>${MEET[m.meet]}</dd><dt>Skills</dt><dd>${m.skills.map(esc).join(", ")||"None picked"}</dd><dt>Courses</dt><dd>${m.courses.map(c=>esc(COURSES[c])).join(", ")}</dd></dl>
+  return `<div style="display:flex;gap:14px;align-items:center;margin-top:8px"><div class="av" style="width:72px;height:72px;border-radius:20px">${face(ME_F)}</div><div><h1 style="margin:0">${esc(m.name)}</h1><span class="hint">This is what classmates see</span></div></div>
+    <h2>Grades</h2>${gradesRow(meCard())}${m.show?"":'<p class="hint">Hidden from your card. Only you can see them.</p>'}
+    <h2>Good at</h2><p style="margin:0">${m.good.map(esc).join(", ")||"Nothing added yet"}</p>
+    <h2>How I work</h2><dl class="kv"><dt>Goal</dt><dd>${GOALS[m.goal][0]}</dd><dt>Pace</dt><dd>${PACE[m.pace][0]}</dd><dt>Meet</dt><dd>${MEET[m.meet]}</dd><dt>Courses</dt><dd>${m.courses.map(c=>esc(COURSES[c])).join(", ")}</dd></dl>
     <h2>When I'm free</h2>${availGrid(m.av)}
-    <div class="acts" style="margin-top:20px"><button class="btn" data-go="setup">Edit profile</button><button class="btn ghost" data-go="reset">Reset demo</button></div>
-    <p class="note">Prototype: everyone except you is sample data. Nothing leaves this device.</p>`;
+    <div class="acts" style="margin-top:20px"><button class="btn" data-go="setup">Edit profile</button><button class="btn ghost" data-go="reset">Start demo over</button></div>
+    <p class="note">Demo version: the other students are made up and nothing leaves your phone.</p>`;
 }
 
-/* onboarding */
 let step=0,draft;
-const STEPS=["About you","Your goal","How you work","When you're free","Your skills"];
+const STEPS=["About you","What grade are you after?","How do you work?","When are you free?","Grades & strengths"];
 function setup(){
   const d=draft;let body="";
   if(step===0)body=`<label class="f" for="nm">First name</label><input id="nm" type="text" value="${esc(d.name)}" autocomplete="given-name">
-    <label class="f">Courses that need a group</label><div class="chips" style="flex-wrap:wrap">${COURSES.map((c,i)=>`<button class="chip ${d.courses.includes(i)?"on":""}" data-tc="${i}">${esc(c)}</button>`).join("")}</div>`;
-  if(step===1)body=`<p class="sub">Be honest. You'll be matched with people who want the same thing, not ranked.</p>`+GOALS.map((g,i)=>`<button class="opt ${d.goal===i?"on":""}" data-set="goal" data-v="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("");
-  if(step===2)body=`<label class="f">Pace</label>`+PACE.map((g,i)=>`<button class="opt ${d.pace===i?"on":""}" data-set="pace" data-v="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("")+
+    <label class="f">Which courses need a group?</label><div class="chips wrap">${COURSES.map((c,i)=>`<button class="chip ${d.courses.includes(i)?"on":""}" data-tc="${i}">${esc(c)}</button>`).join("")}</div>`;
+  if(step===1)body=`<p class="sub">Be honest. You get matched with people who want the same thing.</p>`+GOALS.map((g,i)=>`<button class="opt ${d.goal===i?"on":""}" data-set="goal" data-v="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("");
+  if(step===2)body=PACE.map((g,i)=>`<button class="opt ${d.pace===i?"on":""}" data-set="pace" data-v="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("")+
     `<label class="f">Meetings</label><div class="chips">${MEET.map((g,i)=>`<button class="chip ${d.meet===i?"on":""}" data-set="meet" data-v="${i}">${g}</button>`).join("")}</div>`;
-  if(step===3)body=`<p class="sub">Tap the times you could usually meet for group work.</p>`+availGrid(d.av,null,true);
-  if(step===4)body=`<p class="sub">What can you bring to a group? We'll suggest people who fill your gaps.</p><div class="chips" style="flex-wrap:wrap">${SKILLS.map(s=>`<button class="chip ${d.skills.includes(s)?"on":""}" data-sk="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
-  return `<p class="sub" style="margin:4px 0 8px">Step ${step+1} of ${STEPS.length}</p><div class="bar"><i style="width:${(step+1)/STEPS.length*100}%"></i></div>
+  if(step===3)body=`<p class="sub">Tap the times you could usually meet up.</p>`+availGrid(d.av,null,true);
+  if(step===4)body=`<label class="f" for="avg">Average grade <span class="hint">(optional)</span></label>
+    <div class="row"><input id="avg" type="text" inputmode="decimal" placeholder="e.g. 3.4" value="${esc(d.avg)}"><select id="sc" class="narrow" aria-label="Grading scale">${SCALES.map(s=>`<option value="${s}" ${+d.sc===s?"selected":""}>${s===4?"/ 4 GPA":"/ "+s}</option>`).join("")}</select></div>
+    <label class="f">Best subjects <span class="hint">(up to 3)</span></label>
+    ${d.best.map((b,i)=>`<div class="row"><input type="text" data-bs="${i}" data-k="0" placeholder="Subject" value="${esc(b[0])}" aria-label="Subject ${i+1}"><input type="text" class="narrow" data-bs="${i}" data-k="1" placeholder="Grade" value="${esc(b[1])}" aria-label="Grade ${i+1}"></div>`).join("")}
+    <label class="check"><input type="checkbox" id="show" ${d.show?"checked":""}> Show my grades on my card</label>
+    <label class="f" for="ga">What are you good at?</label>
+    <div class="row"><input id="ga" type="text" placeholder="e.g. Excel, public speaking"><button class="btn narrow" data-go="addga">Add</button></div>
+    <div class="chips wrap">${d.good.map(g=>`<button class="chip on" data-rmga="${esc(g)}">${esc(g)} ✕</button>`).join("")}${SUGGEST.filter(s=>!lc(d.good).includes(s.toLowerCase())).map(s=>`<button class="chip" data-addsug="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>`;
+  return `<p class="sub" style="margin:4px 0 8px">${step+1} of ${STEPS.length}</p><div class="bar"><i style="width:${(step+1)/STEPS.length*100}%"></i></div>
     <h1 style="margin-top:16px">${STEPS[step]}</h1>${body}
-    <div class="foot">${step?'<button class="btn ghost" data-st="-1">Back</button>':'<button class="btn ghost" data-go="cancel">Cancel</button>'}<button class="btn wide" data-st="1">${step===4?"See my matches":"Next"}</button></div>`;
+    <div class="foot">${step?'<button class="btn ghost" data-st="-1">Back</button>':'<button class="btn ghost" data-go="cancel">Cancel</button>'}<button class="btn wide" data-st="1">${step===4?"Start swiping":"Next"}</button></div>`;
 }
+function addGood(v){v=v.trim().slice(0,30);if(v&&!lc(draft.good).includes(v.toLowerCase())&&draft.good.length<8)draft.good.push(v)}
 
 function sheet(id){
   const p=P(id),m=match(S.me,p);
   $("#layer").innerHTML=`<div class="sheet" data-close="1"><div>
-    <div style="display:flex;gap:12px;align-items:center"><div class="av" style="background:${pc(id)}">${ini(p.name)}</div><div class="nm" style="flex:1">${esc(p.name)}<small>${esc(p.deg)}</small></div><div class="score">${m.score}%<small>match</small></div></div>
-    <p>${esc(p.bio)}</p>
-    <dl class="kv"><dt>Goal</dt><dd>${GOALS[p.goal][0]}</dd><dt>Pace</dt><dd>${PACE[p.pace][0]}</dd><dt>Meet</dt><dd>${MEET[p.meet]}</dd><dt>Skills</dt><dd>${p.skills.map(esc).join(", ")}</dd></dl>
-    <h2>Free time</h2><p class="sub" style="font-size:14px">Green: you're both free. Grey: only ${esc(p.name.split(" ")[0])}.</p>${availGrid(S.me.av,p.av)}
-    <button class="btn ghost wide" style="margin-top:18px" data-close="1">Close</button></div></div>`;
+    <div style="display:flex;gap:12px;align-items:center"><div class="av" style="width:64px;height:64px">${face(p.f)}</div><div class="nm" style="flex:1;font-size:18px">${esc(p.name)}<small>${esc(p.deg)} · ${esc(p.yr)}</small></div><div class="score">${m.score}%<small>fit</small></div></div>
+    <p class="bio" style="margin:14px 0">${esc(p.bio)}</p>
+    <h2>Grades</h2>${gradesRow(p)}
+    <h2>Good at</h2><p style="margin:0">${p.good.map(esc).join(", ")}</p>
+    <h2>How they work</h2><dl class="kv"><dt>Goal</dt><dd>${GOALS[p.goal][0]}</dd><dt>Pace</dt><dd>${PACE[p.pace][0]}</dd><dt>Meet</dt><dd>${MEET[p.meet]}</dd></dl>
+    ${m.why.length?`<div class="why" style="margin-top:12px">${m.why.map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join("")}</div>`:""}
+    <h2>Free time</h2><p class="hint" style="margin-top:-4px">Green means you're both free. Grey means only ${esc(first(p.name))} is.</p>${availGrid(S.me.av,p.av)}
+    <button class="btn ghost" style="margin-top:18px;width:100%" data-close="1">Close</button></div></div>`;
 }
 
 function render(){
@@ -302,31 +354,41 @@ function render(){
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-close]");if(!b)return;const d=b.dataset;
-  if(d.close!==undefined&&(e.target===b||b.tagName==="BUTTON")){$("#layer").innerHTML="";return}
+  if(d.close!==undefined){if(e.target===b||b.tagName==="BUTTON")$("#layer").innerHTML="";return}
   if(d.t){S.tab=d.t;window.scrollTo(0,0)}
   else if(d.course!==undefined)S.course=+d.course;
   else if(d.sw){swipe(+d.sw);return}
   else if(d.go==="undo"){const k=S.hist.pop();if(k){delete S.passed[k];delete S.sent[k]}}
   else if(d.go==="again"){Object.keys(S.passed).forEach(k=>{if(k.startsWith(S.course+"-"))delete S.passed[k]});S.hist=S.hist.filter(k=>!k.startsWith(S.course+"-"))}
-  else if(d.go==="hi"){$("#layer").innerHTML="";toast("Group chat comes in the real app");return}
-  else if(d.open){if(d.open)sheet(+d.open);return}
+  else if(d.go==="hi"){$("#layer").innerHTML="";toast("Group chat is coming in the real app");return}
+  else if(d.open!==undefined){if(d.open)sheet(+d.open);return}
   else if(d.acc!==undefined){const r=S.incoming.splice(+d.acc,1)[0];(S.groups[r.course]=S.groups[r.course]||[]).push(r.pid);if(!S.me.courses.includes(r.course))S.me.courses.push(r.course);render();teamUp(r.pid,r.course);return}
   else if(d.dec!==undefined)S.incoming.splice(+d.dec,1);
-  else if(d.go==="setup"){draft=JSON.parse(JSON.stringify(S.me));step=0;S.tab="setup"}
+  else if(d.go==="setup"){draft=JSON.parse(JSON.stringify(S.me));step=0;S.tab="setup";window.scrollTo(0,0)}
   else if(d.go==="cancel")S.tab="profile";
-  else if(d.go==="reset"){S=FRESH();toast("Demo reset")}
+  else if(d.go==="reset"){S=FRESH();toast("Demo restarted")}
+  else if(d.go==="addga"){addGood($("#ga").value)}
+  else if(d.addsug)addGood(d.addsug);
+  else if(d.rmga)draft.good=draft.good.filter(g=>g!==d.rmga);
   else if(d.tc!==undefined){const i=+d.tc,a=draft.courses;a.includes(i)?a.splice(a.indexOf(i),1):a.push(i)}
   else if(d.set)draft[d.set]=+d.v;
   else if(d.slot){const a=draft.av;a.includes(d.slot)?a.splice(a.indexOf(d.slot),1):a.push(d.slot)}
-  else if(d.sk){const a=draft.skills;a.includes(d.sk)?a.splice(a.indexOf(d.sk),1):a.push(d.sk)}
   else if(d.st){
-    if(step===0){draft.name=($("#nm").value.trim()||"You").slice(0,30);if(!draft.courses.length){toast("Pick at least one course");return}}
-    step+=+d.st;
-    if(step>4){S.me=draft;S.course=draft.courses[0];S.tab="discover";toast("Profile saved. Here are your matches")}
+    if(step===0){draft.name=(draft.name.trim()||"You").slice(0,30);if(!draft.courses.length){toast("Pick at least one course");return}}
+    if(step===4&&+d.st>0){const a=draft.avg.trim().replace(",",".");if(a&&(isNaN(+a)||+a<0||+a>draft.sc)){toast("That average doesn't fit a /"+draft.sc+" scale");return}draft.avg=a}
+    step+=+d.st;window.scrollTo(0,0);
+    if(step>4){S.me=draft;S.course=draft.courses[0];S.tab="discover";S.passed={};S.hist=[];toast("Saved! Here's who fits you best")}
   }else return;
   render();
 });
-document.addEventListener("input",e=>{if(e.target.id==="nm")draft.name=e.target.value});
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
+  if(t.id==="nm")draft.name=t.value;
+  else if(t.id==="avg")draft.avg=t.value;
+  else if(d.bs!==undefined)draft.best[+d.bs][+d.k]=t.value.slice(0,40);});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="sc")draft.sc=+t.value;
+  else if(t.id==="show")draft.show=t.checked;});
+document.addEventListener("keydown",e=>{if(e.target.id==="ga"&&e.key==="Enter"){e.preventDefault();addGood(e.target.value);render();setTimeout(()=>$("#ga")?.focus())}});
 render();
 }
 </script>
