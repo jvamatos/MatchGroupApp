@@ -74,6 +74,38 @@ input[type=text]{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
 .empty{text-align:center;color:var(--mute);padding:28px 10px;border:1.5px dashed var(--line);border-radius:18px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
+.deck{position:relative;height:clamp(340px,calc(100svh - 400px),540px);margin:12px 0 16px}
+.sw{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.14);display:flex;flex-direction:column;touch-action:none;user-select:none;transition:transform .28s ease,opacity .28s;cursor:grab}
+.sw.back{transform:scale(.94) translateY(14px);opacity:.75;pointer-events:none}
+.sw.drag{transition:none;cursor:grabbing}
+.hero{flex:1;min-height:110px;position:relative;display:grid;place-items:center;color:#fff;font:800 clamp(64px,22vw,112px)/1 Archivo,sans-serif;letter-spacing:-.04em;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 14px,transparent 14px 28px)}
+.hero span{position:relative}
+.pct{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.35);border-radius:99px;padding:6px 12px;font:800 18px Archivo,sans-serif;letter-spacing:0}
+.stamp{position:absolute;top:26px;font:800 30px Archivo,sans-serif;letter-spacing:.02em;background:#fff;border:4px solid;border-radius:10px;padding:2px 12px;opacity:0;z-index:2}
+.stamp.yes{left:18px;color:#11865a;transform:rotate(-14deg)}
+.stamp.no{right:18px;color:#d93d1b;transform:rotate(14deg)}
+.info{padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
+.info h3{margin:0;font:800 24px/1.1 Archivo,sans-serif;letter-spacing:-.01em}
+.info .deg{color:var(--mute);font-size:14px;grid-column:1}
+.info .why{margin-top:10px}
+.ib{grid-row:1/3;grid-column:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font:700 16px Georgia,serif}
+.ctl{display:flex;justify-content:center;gap:20px;align-items:center}
+.rb{width:66px;height:66px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.rb.s{width:48px;height:48px}
+.rb svg{width:30px;height:30px}.rb.s svg{width:22px;height:22px}
+.rb:active{transform:scale(.92)}
+.rb:disabled{opacity:.35}
+.compact{padding:10px 14px;margin:6px 0 0}
+.match{position:fixed;inset:0;z-index:8;background:linear-gradient(160deg,#ff5a36,#c81e5b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px max(16px,5vw)}
+.match h1{font-size:clamp(46px,14vw,68px);font-style:italic;transform:rotate(-4deg);margin:0}
+.match p{max-width:320px;opacity:.95}
+.pair{display:flex;margin:26px 0 18px}
+.pair .av{width:112px;height:112px;border-radius:50%;font-size:40px;border:4px solid #fff}
+.pair .av+.av{margin-left:-20px}
+.match .btn{background:#fff;color:#c81e5b;width:min(320px,100%);margin:6px 0}
+.match .btn.ghost{background:transparent;color:#fff;border:2px solid #fff}
+@media(prefers-reduced-motion:reduce){.sw{transition:none}}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;white-space:nowrap}
 </style>
 
@@ -81,7 +113,7 @@ input[type=text]{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid
   <header class="top"><div class="logo"><i>G</i>GroupMatch</div><span class="tag">Prototype · sample data</span></header>
   <main id="view"></main>
   <nav id="nav">
-    <button data-t="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Find teammates</button>
+    <button data-t="discover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Swipe</button>
     <button data-t="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v10H8l-4 4z"/></svg>Requests</button>
     <button data-t="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>My profile</button>
   </nav>
@@ -111,10 +143,11 @@ const PEOPLE=[
  {id:10,name:"Jonas Weber",deg:"Management, 1st year",goal:2,pace:2,meet:2,skills:["Presenting","Organizing"],av:slots("Tue-1 Wed-1 Thu-1 Fri-1"),courses:[3,0,1],bio:"Can keep a group on track, slightly late starter."}
 ];
 const DEMO={name:"Alex",courses:[0,1,3],goal:2,pace:1,meet:2,av:slots("Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0"),skills:["Writing","Organizing"]};
-const FRESH=()=>({me:JSON.parse(JSON.stringify(DEMO)),course:0,sent:{},groups:{},incoming:[{pid:8,course:0,msg:"Hi! Saw we have similar goals for Statistics. Want to team up?"},{pid:5,course:3,msg:"Need someone who writes well for the Marketing report :)"}],tab:"discover"});
+const FRESH=()=>({me:JSON.parse(JSON.stringify(DEMO)),course:0,sent:{},groups:{},incoming:[{pid:8,course:0,msg:"Hi! Saw we have similar goals for Statistics. Want to team up?"},{pid:5,course:3,msg:"Need someone who writes well for the Marketing report :)"}],tab:"discover",passed:{},hist:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem("gm-proto"))}catch(e){}
 if(!S||!S.me)S=FRESH();
+S.passed=S.passed||{};S.hist=S.hist||[];
 const save=()=>{try{localStorage.setItem("gm-proto",JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
@@ -148,33 +181,70 @@ function groupCard(c){
   return `<div class="group"><div><b>Your ${esc(COURSES[c])} group</b><small>${names} · ${g.length+1}/${MAX}</small></div><div class="slots">${dots}</div></div>`;
 }
 
-function discover(){
-  const c=S.course,g=myGroup(c);
-  const list=PEOPLE.filter(p=>p.courses.includes(c)&&!g.includes(p.id)).map(p=>({p,m:match(S.me,p)})).sort((a,b)=>b.m.score-a.m.score);
-  const chips=S.me.courses.map(i=>`<button class="chip ${i===c?"on":""}" data-course="${i}">${esc(COURSES[i])}</button>`).join("");
-  const cards=list.map(({p,m})=>{
-    const sent=S.sent[c+"-"+p.id],full=g.length+1>=MAX;
-    const col=m.score>=75?"var(--mint)":m.score>=55?"var(--ink)":"var(--mute)";
-    return `<div class="card"><div class="av" style="background:${pc(p.id)}">${ini(p.name)}</div>
-      <div class="nm">${esc(p.name)}<small>${esc(p.deg)}</small></div>
-      <div class="score" style="color:${col}">${m.score}%<small>match</small></div>
-      <div class="why">${m.why.map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join("")}</div>
-      <div class="acts"><button class="btn ${sent?"done":""}" data-req="${p.id}" ${sent||full?"disabled":""}>${sent?"Request sent":full?"Group full":"Invite to group"}</button><button class="btn ghost" data-open="${p.id}">View profile</button></div></div>`}).join("");
-  return `<h1>Find your team</h1><p class="sub">Classmates looking for a group, ranked by how well you'd work together.</p>
-    <div class="chips">${chips}</div>${groupCard(c)}
-    <h2>${list.length} classmates looking</h2>${cards||'<div class="empty">Everyone in this course is already in your group.</div>'}`;
+const K=(c,id)=>c+"-"+id;
+const deckFor=c=>PEOPLE.filter(p=>p.courses.includes(c)&&!myGroup(c).includes(p.id)&&!S.sent[K(c,p.id)]&&!S.passed[K(c,p.id)]).map(p=>({p,m:match(S.me,p)})).sort((a,b)=>b.m.score-a.m.score);
+const hero=c=>`background:linear-gradient(160deg,${c},color-mix(in srgb,${c} 55%,#000))`;
+function swCard({p,m},back){
+  return `<div class="sw ${back?"back":""}" ${back?"":`id="top" data-id="${p.id}"`}>
+    <div class="hero" style="${hero(pc(p.id))}"><span>${ini(p.name)}</span><div class="pct">${m.score}% match</div>
+      <div class="stamp yes">TEAM UP</div><div class="stamp no">PASS</div></div>
+    <div class="info"><h3>${esc(p.name.split(" ")[0])}, ${esc(p.deg.split(",")[1]||"")}</h3><button class="ib" data-open="${p.id}" aria-label="More about ${esc(p.name)}">i</button>
+      <div class="deg">${esc(p.deg.split(",")[0])} · ${esc(p.bio)}</div>
+      <div class="why" style="grid-column:1/-1">${m.why.slice(0,4).map(([k,t])=>`<span class="${k}">${esc(t)}</span>`).join("")}</div></div></div>`;
 }
+function discover(){
+  const c=S.course,full=myGroup(c).length+1>=MAX,deck=deckFor(c);
+  const chips=S.me.courses.map(i=>`<button class="chip ${i===c?"on":""}" data-course="${i}">${esc(COURSES[i])}</button>`).join("");
+  let stack;
+  if(full)stack=`<div class="empty" style="height:100%;display:grid;place-content:center"><b style="font:800 24px Archivo">Your group is complete!</b><p>4 out of 4 for ${esc(COURSES[c])}. Pick another course above.</p></div>`;
+  else if(!deck.length)stack=`<div class="empty" style="height:100%;display:grid;place-content:center;gap:10px"><b style="font:800 22px Archivo">You've seen everyone</b><span>No more classmates in ${esc(COURSES[c])} right now.</span><button class="btn ghost" data-go="again">Show people I passed</button></div>`;
+  else stack=(deck[1]?swCard(deck[1],1):"")+swCard(deck[0]);
+  const off=full||!deck.length;
+  return `<div class="chips">${chips}</div>${groupCard(c).replace('class="group"','class="group compact"')}
+    <div class="deck">${stack}</div>
+    <div class="ctl"><button class="rb s" data-go="undo" aria-label="Undo" ${S.hist.length?"":"disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="#e0a100" stroke-width="2.4" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="rb" data-sw="-1" aria-label="Pass" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#d93d1b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="rb" data-sw="1" aria-label="Team up" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#11865a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>
+      <button class="rb s" data-open="${deck[0]&&!off?deck[0].p.id:""}" aria-label="Profile" ${off?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="#1c6fd6" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>`;
+}
+function teamUp(id,c){
+  const p=P(id);
+  $("#layer").innerHTML=`<div class="match"><h1>It's a team-up!</h1>
+    <p>You and ${esc(p.name.split(" ")[0])} both want to work together on ${esc(COURSES[c])}.</p>
+    <div class="pair"><div class="av" style="background:var(--blue)">${esc(ini(S.me.name))}</div><div class="av" style="${hero(pc(id))}">${ini(p.name)}</div></div>
+    <button class="btn" data-go="hi">Say hi</button><button class="btn ghost" data-close="1">Keep swiping</button></div>`;
+}
+function swipe(dir){
+  const el=$("#top");if(!el)return;
+  const id=+el.dataset.id,c=S.course,k=K(c,id);
+  el.style.transform=`translateX(${dir*140}%) rotate(${dir*24}deg)`;el.style.opacity=0;
+  setTimeout(()=>{
+    if(dir<0){S.passed[k]=1;S.hist.push(k)}
+    else if(match(S.me,P(id)).score>=70){(S.groups[c]=S.groups[c]||[]).push(id);teamUp(id,c)}
+    else{S.sent[k]=1;S.hist.push(k);toast("Invite sent. We'll tell you if "+P(id).name.split(" ")[0]+" swipes back")}
+    render();
+  },260);
+}
+/* drag to swipe */
+let drag=null;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("#top");if(!el||e.target.closest("button"))return;drag={el,x:e.clientX,y:e.clientY,dx:0};el.classList.add("drag");el.setPointerCapture(e.pointerId)});
+document.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dx=dx;
+  drag.el.style.transform=`translate(${dx}px,${dy*.25}px) rotate(${dx/18}deg)`;
+  drag.el.querySelector(".yes").style.opacity=Math.max(0,dx/90);drag.el.querySelector(".no").style.opacity=Math.max(0,-dx/90)});
+document.addEventListener("pointerup",e=>{if(!drag)return;const {el,dx}=drag;drag=null;el.classList.remove("drag");
+  if(Math.abs(dx)>100)swipe(Math.sign(dx));else{el.style.transform="";el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0)}});
+document.addEventListener("keydown",e=>{if(S.tab!=="discover"||$("#layer").innerHTML)return;if(e.key==="ArrowRight")swipe(1);if(e.key==="ArrowLeft")swipe(-1)});
 
 function requests(){
   const inc=S.incoming.map((r,i)=>{const p=P(r.pid),m=match(S.me,p);return `<div class="card"><div class="av" style="background:${pc(p.id)}">${ini(p.name)}</div>
     <div class="nm">${esc(p.name)}<small>${esc(COURSES[r.course])}</small></div><div class="score">${m.score}%<small>match</small></div>
     <div class="why"><span>"${esc(r.msg)}"</span></div>
     <div class="acts"><button class="btn" data-acc="${i}">Accept</button><button class="btn ghost" data-dec="${i}">Decline</button><button class="btn ghost" data-open="${p.id}">Profile</button></div></div>`}).join("");
-  const sent=Object.keys(S.sent).map(k=>{const [c,id]=k.split("-").map(Number),p=P(id);return `<div class="card"><div class="av" style="background:${pc(id)}">${ini(p.name)}</div><div class="nm">${esc(p.name)}<small>${esc(COURSES[c])}</small></div><div class="score" style="font-size:13px;color:var(--mute)">Waiting</div></div>`}).join("");
+  const sent=Object.keys(S.sent).map(k=>{const [c,id]=k.split("-").map(Number),p=P(id);return `<div class="card"><div class="av" style="background:${pc(id)}">${ini(p.name)}</div><div class="nm">${esc(p.name)}<small>${esc(COURSES[c])}</small></div><div class="score" style="font-size:13px;color:var(--mute)">Waiting for<br>a swipe back</div></div>`}).join("");
   const groups=S.me.courses.filter(c=>myGroup(c).length).map(groupCard).join("");
   return `<h1>Requests</h1><p class="sub">Accept an invite and you're in the same group.</p>
     <h2>Invites for you</h2>${inc||'<div class="empty">No new invites.</div>'}
-    <h2>You invited</h2>${sent||'<div class="empty">You haven\'t invited anyone yet. Try the Find teammates tab.</div>'}
+    <h2>You invited</h2>${sent||'<div class="empty">You haven\'t invited anyone yet. Try swiping right on someone.</div>'}
     ${groups?"<h2>Your groups</h2>"+groups:""}`;
 }
 
@@ -235,9 +305,12 @@ document.addEventListener("click",e=>{
   if(d.close!==undefined&&(e.target===b||b.tagName==="BUTTON")){$("#layer").innerHTML="";return}
   if(d.t){S.tab=d.t;window.scrollTo(0,0)}
   else if(d.course!==undefined)S.course=+d.course;
-  else if(d.req){S.sent[S.course+"-"+d.req]=1;toast("Invite sent to "+P(+d.req).name.split(" ")[0])}
-  else if(d.open){sheet(+d.open);return}
-  else if(d.acc!==undefined){const r=S.incoming.splice(+d.acc,1)[0];(S.groups[r.course]=S.groups[r.course]||[]).push(r.pid);if(!S.me.courses.includes(r.course))S.me.courses.push(r.course);toast(P(r.pid).name.split(" ")[0]+" joined your "+COURSES[r.course]+" group")}
+  else if(d.sw){swipe(+d.sw);return}
+  else if(d.go==="undo"){const k=S.hist.pop();if(k){delete S.passed[k];delete S.sent[k]}}
+  else if(d.go==="again"){Object.keys(S.passed).forEach(k=>{if(k.startsWith(S.course+"-"))delete S.passed[k]});S.hist=S.hist.filter(k=>!k.startsWith(S.course+"-"))}
+  else if(d.go==="hi"){$("#layer").innerHTML="";toast("Group chat comes in the real app");return}
+  else if(d.open){if(d.open)sheet(+d.open);return}
+  else if(d.acc!==undefined){const r=S.incoming.splice(+d.acc,1)[0];(S.groups[r.course]=S.groups[r.course]||[]).push(r.pid);if(!S.me.courses.includes(r.course))S.me.courses.push(r.course);render();teamUp(r.pid,r.course);return}
   else if(d.dec!==undefined)S.incoming.splice(+d.dec,1);
   else if(d.go==="setup"){draft=JSON.parse(JSON.stringify(S.me));step=0;S.tab="setup"}
   else if(d.go==="cancel")S.tab="profile";
