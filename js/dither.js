@@ -63,9 +63,9 @@ GM.dither = (() => {
         const nx = (X - s.x) / s.R, ny = (Y - s.y) / s.R, rr = nx * nx + ny * ny;
         if (rr < 1) {
           const nz = Math.sqrt(1 - rr), lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-          const tex = (N(x * 2.2 + s.k, y * 2.6) - .5) * .5 + (N(x * 7 + s.k, y * 7) - .5) * .18;
-          d = Math.max(d, Math.min(1, .2 + .85 * Math.pow(1 - lam, 1.15) + tex));
-        } else if (rr < 1.18) {
+          const tex = ((N(x * 2.2 + s.k, y * 2.6) - .5) * .5 + (N(x * 7 + s.k, y * 7) - .5) * .18) * Math.min(1, s.R / .32);
+          d = Math.max(d, Math.min(1, Math.max(.3, .2 + .85 * Math.pow(1 - lam, 1.15) + tex)) * (s.dim || 1));
+        } else if (rr < 1.18 && s.R > .2) {
           const edge = (1.18 - rr) / .18;
           if (N(x * 6 + s.k, y * 6) > .55) d = Math.max(d, .35 * edge);
         }
@@ -130,5 +130,14 @@ GM.dither = (() => {
     });
   }
 
-  return { orb, group, photo };
+  /* a composed illustration: spheres given as {x: 0..1 of width, y: 0..1 of height, r: radius as share of height, dim} */
+  function scene(seed, W, H, list, px = 3) {
+    const key = ["s", seed, W, H, px].join("|");
+    if (cache.has(key)) return cache.get(key);
+    const aspect = W / H, r = rng(seed);
+    const url = paint(W, H, px, planets(seed, W, H, list.map(o => ({ x: o.x * aspect, y: o.y, R: o.r, k: r() * 3, dim: o.dim }))));
+    cache.set(key, url); return url;
+  }
+
+  return { orb, group, photo, scene };
 })();

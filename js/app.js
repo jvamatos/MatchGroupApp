@@ -194,6 +194,17 @@ async function openTab(t) {
 }
 
 /* ---------- screens ---------- */
+const PROBS = [
+  ["New here, and you know nobody", "First week at uni and everyone seems to have their people already. You have no idea who's serious, who shows up, or who does their part.", [{ x: .5, y: .5, r: .24 }]],
+  ["The groups formed without you", "By the time you look around, groups are already made: friends from school, people from the same residence. You get whoever is left.", [{ x: .14, y: .42, r: .17 }, { x: .27, y: .34, r: .15 }, { x: .23, y: .62, r: .14 }, { x: .68, y: .4, r: .17 }, { x: .81, y: .52, r: .15 }, { x: .47, y: .74, r: .1, dim: .6 }]],
+  ["Always one person short", "Your group of three needs a fourth, again. You don't know anyone in the class, so you pick a random name from the list and hope.", [{ x: .18, y: .48, r: .2 }, { x: .38, y: .48, r: .2 }, { x: .58, y: .48, r: .2 }], `<span class="slot" style="left:78%;top:48%;width:58px;height:58px">?</span>`],
+  ["One weak link, one bad grade", "You did your part. Someone else didn't. The whole group gets the same grade, and there's nothing you can do about it.", [{ x: .18, y: .45, r: .2 }, { x: .38, y: .45, r: .2 }, { x: .58, y: .45, r: .2 }, { x: .8, y: .6, r: .15, dim: .4 }]]
+];
+const HOW = [
+  ["Tell us how you work", "Your grade goal, pace, free time, grades and what you're good at. It takes two minutes.", "h1"],
+  ["Swipe on people and groups", "See solo classmates and groups with open spots, ranked by how well you'd work together.", "h2"],
+  ["Match, then say hi", "When it's mutual, you're a group. One tap opens WhatsApp with a message ready to send.", "h3"]
+];
 function welcome() {
   const sent = st.sentTo;
   const cards = [["Maria Santos", "Economics · top grade", 94, "u1"], ["Stats Study Crew", "2 of 4 · needs writing", 88, "g1"], ["Lucas Moreau", "Economics · writing", 81, "u4"]];
@@ -209,7 +220,22 @@ function welcome() {
     <div class="signin">${form}</div></div>
     <div class="hero3d" id="hero3d" aria-hidden="true">${cards.map(([n, d, sc, id], i) => `<div class="hcard"><div class="floaty" style="animation-delay:${i * -2}s"><div class="hp"><img class="dith" src="${id[0] === "g" ? GM.dither.group(["m1", "m2"], 420, 260) : GM.dither.orb(id, 420, 260)}" alt=""><span class="fit">${sc}%<i> match</i></span></div>
       <div class="hb"><div class="grow"><b>${n}</b><small>${d}</small></div></div></div></div>`).join("")}</div></div>
-    <div class="feats">${[["Matched on what matters", "Grade goals, pace, free time and skills, weighed into one match score.", "f1"], ["Solo or as a group", "Join a group with open spots, or fill the open spots in yours.", "f2"], ["Verified grades", "Upload a transcript once. It's reviewed, badged, then deleted.", "f3"]].map(([t, d, sd], i) => `<div><div class="fp"><img class="dith" src="${i === 1 ? GM.dither.group(["a1", "a2", "a3"], 420, 150) : GM.dither.orb(sd, 420, 150)}" alt=""></div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("")}</div></div>`;
+
+    <section class="sect" aria-labelledby="why-h">
+      <h2 class="big" id="why-h">Group projects shouldn't be a lottery.</h2>
+      <p class="sl">Every semester it's the same story. If any of these sound familiar, GroupMatch is for you.</p>
+      <div class="feats probs">${PROBS.map(([t, d, sc, extra]) => `<div><div class="fp"><img class="dith" src="${GM.dither.scene(t, 480, 150, sc)}" alt="">${extra || ""}</div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+    </section>
+    <section class="sect" aria-labelledby="how-h">
+      <h2 class="big" id="how-h">How GroupMatch fixes it.</h2>
+      <p class="sl">No more guessing from a class list. You see who people are, how they work and what they're aiming for before you team up.</p>
+      <div class="feats">${HOW.map(([t, d, sd], i) => `<div><div class="fp"><img class="dith" src="${i === 1 ? GM.dither.group(["a1", "a2", "a3"], 420, 150) : GM.dither.orb(sd, 420, 150)}" alt=""></div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+    </section>
+    <section class="closer">
+      <h2>Your grade should depend on your work. Not on who you sat next to.</h2>
+      <p>Free for students. Sign up with your university email.</p>
+      <button class="btn light" data-a="start">Find my group ${icon("arrow")}</button>
+    </section></div>`;
 }
 
 function statusCard(c) {
@@ -633,6 +659,7 @@ const A = {
   "close-match": () => { closeLayer(); render(); },
   tab: b => openTab(b.dataset.x),
   "email-reset": () => { st.sentTo = null; render(); },
+  start: () => { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => { const e = $("#email") || $("#code"); if (e) e.focus({ preventScroll: true }); }, 450); },
   demo: () => sheet(`<h1 style="font-size:26px">Demo mode</h1><p>The app isn't connected to its database yet, so the other students and groups are made up and everything stays on this device. In the demo you're also the admin, so you can try that screen.</p><p class="hint">Made-up classmates swipe back when you're a good fit (70%+).</p><div class="acts"><button class="btn danger wide" data-a="demo-reset">Restart the demo</button><button class="btn ghost wide" data-a="close">Close</button></div>`),
   "demo-reset": async () => { api.reset(); await api.signOut(); st.user = null; st.me = null; st.sentTo = null; closeLayer(); render(); },
   course: async b => { st.course = b.dataset.x; st.lastPass = null; await openTab("swipe"); },
