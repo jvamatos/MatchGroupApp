@@ -56,7 +56,7 @@ function availGrid(mine, theirs, edit) {
   return h + "</div>";
 }
 const crew = (g, big) => {
-  if (big) return `<img class="dith" src="${GM.dither.group([...(g.members || []).map(m => m.id), ...Array(g.offline_count || 0).fill(0).map((_, i) => g.id + "f" + i)], 480, 360)}" alt="">`;
+  if (big) return `<img class="dith" src="${GM.dither.group([...(g.members || []).map(m => ({ seed: m.id, label: S.initials(m.name) })), ...Array(g.offline_count || 0).fill(0).map((_, i) => ({ seed: g.id + "f" + i, label: "+" }))], 480, 360)}" alt="">`;
   const fs = [...g.members.map(m => portrait(m)), ...Array(g.offline_count || 0).fill(S.friendAv)].slice(0, 5);
   const h = `<div class="stack ${big ? "lg" : ""}">${fs.map(x => `<span class="av">${x}</span>`).join("")}</div>`;
   return big ? `<div class="stackwrap">${h}</div>` : h;
@@ -195,41 +195,80 @@ async function openTab(t) {
 
 /* ---------- screens ---------- */
 const PROBS = [
-  ["New here, and you know nobody", "First week at uni and everyone seems to have their people already. You have no idea who's serious, who shows up, or who does their part.", [{ x: .5, y: .5, r: .24 }]],
-  ["The groups formed without you", "By the time you look around, groups are already made: friends from school, people from the same residence. You get whoever is left.", [{ x: .14, y: .42, r: .17 }, { x: .27, y: .34, r: .15 }, { x: .23, y: .62, r: .14 }, { x: .68, y: .4, r: .17 }, { x: .81, y: .52, r: .15 }, { x: .47, y: .74, r: .1, dim: .6 }]],
-  ["Always one person short", "Your group of three needs a fourth, again. You don't know anyone in the class, so you pick a random name from the list and hope.", [{ x: .18, y: .48, r: .2 }, { x: .38, y: .48, r: .2 }, { x: .58, y: .48, r: .2 }], `<span class="slot" style="left:78%;top:48%;width:58px;height:58px">?</span>`],
-  ["One weak link, one bad grade", "You did your part. Someone else didn't. The whole group gets the same grade, and there's nothing you can do about it.", [{ x: .18, y: .45, r: .2 }, { x: .38, y: .45, r: .2 }, { x: .58, y: .45, r: .2 }, { x: .8, y: .6, r: .15, dim: .4 }]]
+  ["New here, and you know nobody", "First week at uni and everyone seems to have their people already. You have no idea who's serious, who shows up, or who does their part.", "scratch"],
+  ["The groups formed without you", "By the time you look around, groups are already made: friends from school, people from the same residence. You get whoever is left.", "soldout"],
+  ["Always one person short", "Your group of three needs a fourth, again. You don't know anyone in the class, so you pick a random name from the list and hope.", "short"],
+  ["One weak link, one bad grade", "You did your part. Someone else didn't. The whole group gets the same grade, and there's nothing you can do about it.", "dice"]
 ];
 const HOW = [
-  ["Tell us how you work", "Your grade goal, pace, free time, grades and what you're good at. It takes two minutes.", "h1"],
-  ["Swipe on people and groups", "See solo classmates and groups with open spots, ranked by how well you'd work together.", "h2"],
-  ["Match, then say hi", "When it's mutual, you're a group. One tap opens WhatsApp with a message ready to send.", "h3"]
+  ["Tell us how you work", "Your grade goal, pace, free time, grades and what you're good at. It takes two minutes.", "form"],
+  ["Swipe on people and groups", "See solo classmates and groups with open spots, ranked by how well you'd work together.", "swipe"],
+  ["Match, then say hi", "When it's mutual, you're a group. One tap opens WhatsApp with a message ready to send.", "match"]
 ];
+/* the slot machine on the landing page: luck vs GroupMatch */
+const REEL_GOOD = [["Maria Santos", "Top grade goal · free Tue & Wed", "u1"], ["Lucas Moreau", "Writes the report · same goal", "u4"], ["Daniel Okafor", "Data & Excel · never late", "u6"]];
+const REEL_BAD = [["Ghost", "No reply since week 1", "x1"], ["Tom", "Never free when you are", "x2"], ["Emma", "Just wants to pass", "x3"], ["Jake", "Starts the night before", "x4"], ["Rui", "Vanishes before presentations", "x5"], ["Sara", "Different goal, different pace", "x6"]];
+const tile = ([n, t, id], good) => `<div class="tile"><img class="dith" src="${GM.dither.orb(id, 128, 96, 2, n === "?" ? "?" : S.initials(n), true)}" alt=""><b>${esc(n === "?" ? "Teammate" : first(n))}</b><small class="${good === undefined ? "" : good ? "ok" : "bad"}">${esc(t)}</small></div>`;
+function slotMachine() {
+  return `<div class="slotm" id="slotm"><div class="sm-head"><span>Statistics I · group of 3</span><span id="sm-mode">Pick how to form it</span></div>
+    <div class="reels">${[0, 1, 2].map(i => `<div class="reel"><div class="strip">${tile(["?", "Who will you get?", "q" + i])}</div></div>`).join("")}</div>
+    <div class="sm-res" id="sm-res" aria-live="polite"><b>Team fit <span id="sm-fit">?</span></b><small id="sm-msg">Leave it to luck, or let GroupMatch pick.</small></div>
+    <div class="sm-btns"><button class="btn ghost" data-a="spin" data-x="luck">${icon("dice")}Leave it to luck</button><button class="btn" data-a="spin" data-x="match">${icon("check")}Use GroupMatch</button></div></div>`;
+}
+let spinning = false;
+function spin(mode) {
+  const box = $("#slotm"); if (!box || spinning) return;
+  spinning = true; box.querySelectorAll(".sm-btns .btn").forEach(b => b.disabled = true);
+  const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  let pick;
+  if (mode === "match") pick = REEL_GOOD.map(x => [x, true]);
+  else { const bad = shuffle(REEL_BAD), good = shuffle(REEL_GOOD); pick = shuffle([[bad[0], false], [bad[1], false], Math.random() < .5 ? [good[0], true] : [bad[2], false]]); }
+  $("#sm-mode").textContent = mode === "match" ? "GroupMatch" : "Luck";
+  $("#sm-fit").textContent = "…"; $("#sm-msg").textContent = "Spinning…"; box.classList.remove("win", "lose");
+  const reels = box.querySelectorAll(".reel"), H = reels[0].clientHeight;
+  reels.forEach((r, i) => {
+    const st = r.querySelector(".strip"), cur = st.lastElementChild.outerHTML;
+    const filler = shuffle([...REEL_BAD, ...REEL_GOOD]).slice(0, 8).map(x => tile(x, REEL_GOOD.includes(x)));
+    st.style.transition = "none"; st.style.transform = "translateY(0)";
+    st.innerHTML = cur + filler.join("") + tile(pick[i][0], pick[i][1]);
+    void st.offsetHeight;
+    st.style.transition = `transform ${1.1 + i * .35}s cubic-bezier(.15,.8,.25,1)`;
+    st.style.transform = `translateY(-${(st.children.length - 1) * H}px)`;
+  });
+  setTimeout(() => {
+    const bad = pick.filter(p => !p[1]).length, fit = mode === "match" ? 91 + (Math.random() * 6 | 0) : 24 + (Math.random() * 22 | 0) + (bad < 2 ? 12 : 0);
+    let n = 0; const el = $("#sm-fit"), t0 = performance.now();
+    const step = now => { n = Math.round(fit * Math.min(1, (now - t0) / 700)); if (el) el.textContent = n + "%"; if (n < fit) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    $("#sm-msg").textContent = mode === "match" ? "Same goals, shared free time, the skills you need. No luck needed." : `${bad} red flag${bad === 1 ? "" : "s"}. That's the lottery.`;
+    box.classList.add(mode === "match" ? "win" : "lose");
+    if (mode === "match") { const r = box.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .45, 36); }
+    spinning = false; box.querySelectorAll(".sm-btns .btn").forEach(b => b.disabled = false);
+  }, 1100 + 2 * 350 + 150);
+}
 function welcome() {
   const sent = st.sentTo;
-  const cards = [["Maria Santos", "Economics · top grade", 94, "u1"], ["Stats Study Crew", "2 of 4 · needs writing", 88, "g1"], ["Lucas Moreau", "Economics · writing", 81, "u4"]];
   const form = sent ? `<div class="card"><b>Check your inbox</b><p class="hint" style="margin:4px 0 12px">We sent a sign-in link to <b>${esc(sent)}</b>. Open it on this device, or enter the 6-digit code.</p>
       <form data-form="code" class="frow"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" aria-label="Code from the email"><button class="btn">Sign in</button></form>
       <button class="btn ghost sm" data-a="email-reset">Use a different email</button></div>`
     : `<form data-form="signin"><div class="frow"><input id="email" type="email" autocomplete="email" placeholder="you@university.edu" required aria-label="University email"><button class="btn">Get started ${icon("arrow")}</button></div></form>
       <p class="hint">${api.demo ? "Demo mode: any email works, nothing is sent, and the other students are sample data." : "Sign in with your university email. No password needed."}</p>`;
+  const tiles = (list, sm) => list.map(([t, d, a]) => `<div><div class="fp"><img class="dith" src="${GM.dither.art(a)}" alt=""></div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("");
   return `<div class="landing"><div class="lgrid"><div>
     <span class="pill"><i></i>For university group projects</span>
-    <h1 class="display">Find your people.<br>Ace the <em>project.</em></h1>
-    <p class="lead">Match with classmates and groups by grade goals, free time, grades and skills. A good grade shouldn't depend on who you sat next to.</p>
+    <h1 class="display">Stop leaving your grade to <em>luck.</em></h1>
+    <p class="lead">GroupMatch finds the classmates and groups who share your goals, your schedule and your standards. No luck needed.</p>
     <div class="signin">${form}</div></div>
-    <div class="hero3d" id="hero3d" aria-hidden="true">${cards.map(([n, d, sc, id], i) => `<div class="hcard"><div class="floaty" style="animation-delay:${i * -2}s"><div class="hp"><img class="dith" src="${id[0] === "g" ? GM.dither.group(["m1", "m2"], 420, 260) : GM.dither.orb(id, 420, 260)}" alt=""><span class="fit">${sc}%<i> match</i></span></div>
-      <div class="hb"><div class="grow"><b>${n}</b><small>${d}</small></div></div></div></div>`).join("")}</div></div>
-
+    ${slotMachine()}</div>
     <section class="sect" aria-labelledby="why-h">
       <h2 class="big" id="why-h">Group projects shouldn't be a lottery.</h2>
       <p class="sl">Every semester it's the same story. If any of these sound familiar, GroupMatch is for you.</p>
-      <div class="feats probs">${PROBS.map(([t, d, sc, extra]) => `<div><div class="fp"><img class="dith" src="${GM.dither.scene(t, 480, 150, sc)}" alt="">${extra || ""}</div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+      <div class="feats probs">${tiles(PROBS)}</div>
     </section>
     <section class="sect" aria-labelledby="how-h">
-      <h2 class="big" id="how-h">How GroupMatch fixes it.</h2>
+      <h2 class="big" id="how-h">We don't gamble. We match.</h2>
       <p class="sl">No more guessing from a class list. You see who people are, how they work and what they're aiming for before you team up.</p>
-      <div class="feats">${HOW.map(([t, d, sd], i) => `<div><div class="fp"><img class="dith" src="${i === 1 ? GM.dither.group(["a1", "a2", "a3"], 420, 150) : GM.dither.orb(sd, 420, 150)}" alt=""></div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+      <div class="feats">${tiles(HOW)}</div>
     </section>
     <section class="closer">
       <h2>Your grade should depend on your work. Not on who you sat next to.</h2>
@@ -549,7 +588,7 @@ async function celebrate(r, it, cid) {
   const wa = newbie ? (PH[newbie.id] ? `<a class="btn" href="${esc(S.waLink(PH[newbie.id], r.new_group ? waMsgMatch(newbie, c) : waMsgGroup(newbie, c)))}" target="_blank" rel="noopener">${icon("wa", "wa")}Message ${esc(first(newbie.name))} on WhatsApp</a>` : "")
     : g.whatsapp_link ? `<a class="btn" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">${icon("wa", "wa")}Join the group chat</a>` : "";
   layer.innerHTML = `<div class="match" role="dialog" aria-modal="true"><div>
-    <div class="mpic"><img class="dith" src="${GM.dither.group([st.me.id, ...show.map(p => p.id)], 480, 240)}" alt=""></div>
+    <div class="mpic"><img class="dith" src="${GM.dither.group([st.me, ...show].map(p => ({ seed: p.id, label: S.initials(p.name) })), 480, 240)}" alt=""></div>
     <h1>${esc(title)}</h1><p>${esc(msg)}</p>
     ${wa}<button class="btn ${wa ? "ghost" : ""}" data-a="tab" data-x="groups">Open group</button><button class="btn ghost" data-a="close-match">Keep browsing</button></div></div>`;
   burst(innerWidth / 2, innerHeight / 2 - 80, 46);
@@ -659,6 +698,7 @@ const A = {
   "close-match": () => { closeLayer(); render(); },
   tab: b => openTab(b.dataset.x),
   "email-reset": () => { st.sentTo = null; render(); },
+  spin: b => spin(b.dataset.x),
   start: () => { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => { const e = $("#email") || $("#code"); if (e) e.focus({ preventScroll: true }); }, 450); },
   demo: () => sheet(`<h1 style="font-size:26px">Demo mode</h1><p>The app isn't connected to its database yet, so the other students and groups are made up and everything stays on this device. In the demo you're also the admin, so you can try that screen.</p><p class="hint">Made-up classmates swipe back when you're a good fit (70%+).</p><div class="acts"><button class="btn danger wide" data-a="demo-reset">Restart the demo</button><button class="btn ghost wide" data-a="close">Close</button></div>`),
   "demo-reset": async () => { api.reset(); await api.signOut(); st.user = null; st.me = null; st.sentTo = null; closeLayer(); render(); },

@@ -56,7 +56,7 @@ const portrait = (p, o = {}) => {
   const seed = (p && (p.id || p.name)) || "x", ph = p && p.photo_url;
   const W = o.w || (o.big ? 480 : 96), H = o.h || (o.big ? 360 : 96), px = o.px || (o.big ? 3 : 2);
   const attrs = ph ? ` data-photo="${esc(ph)}" data-w="${W}" data-h="${H}" data-px="${px}"` : "";
-  if (o.big || ph) return `<img class="dith" src="${GM.dither.orb(seed, W, H, px)}"${attrs} alt="">`;
+  if (o.big || ph) return `<img class="dith" src="${GM.dither.orb(seed, W, H, px, initials(p && p.name))}"${attrs} alt="">`;
   return mono(p && p.name, seed);
 };
 /* line icons */
@@ -69,6 +69,7 @@ const ICON = {
   layers: '<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>', inbox: '<path d="M4 13h4l1.5 3h5L16 13h4"/><path d="M4 13 6.5 5h11L20 13v6H4z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', shield: '<path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
