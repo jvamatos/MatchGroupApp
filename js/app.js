@@ -56,6 +56,7 @@ function availGrid(mine, theirs, edit) {
   return h + "</div>";
 }
 const crew = (g, big) => {
+  if (big) return `<img class="dith" src="${GM.dither.group([...(g.members || []).map(m => m.id), ...Array(g.offline_count || 0).fill(0).map((_, i) => g.id + "f" + i)], 480, 360)}" alt="">`;
   const fs = [...g.members.map(m => portrait(m)), ...Array(g.offline_count || 0).fill(S.friendAv)].slice(0, 5);
   const h = `<div class="stack ${big ? "lg" : ""}">${fs.map(x => `<span class="av">${x}</span>`).join("")}</div>`;
   return big ? `<div class="stackwrap">${h}</div>` : h;
@@ -195,22 +196,20 @@ async function openTab(t) {
 /* ---------- screens ---------- */
 function welcome() {
   const sent = st.sentTo;
-  const rows = [["Maria Santos", "Economics · aiming for a top grade", 94, "u1"], ["Stats Study Crew", "Group · 2 of 4 · needs writing", 88, "g1"], ["Lucas Moreau", "Economics · report writing, editing", 81, "u4"], ["Daniel Okafor", "Computer Science · Python, Excel", 76, "u6"]];
+  const cards = [["Maria Santos", "Economics · top grade", 94, "u1"], ["Stats Study Crew", "2 of 4 · needs writing", 88, "g1"], ["Lucas Moreau", "Economics · writing", 81, "u4"]];
   const form = sent ? `<div class="card"><b>Check your inbox</b><p class="hint" style="margin:4px 0 12px">We sent a sign-in link to <b>${esc(sent)}</b>. Open it on this device, or enter the 6-digit code.</p>
       <form data-form="code" class="frow"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" aria-label="Code from the email"><button class="btn">Sign in</button></form>
       <button class="btn ghost sm" data-a="email-reset">Use a different email</button></div>`
-    : `<form data-form="signin"><label class="f" for="email" style="margin-top:0">University email</label>
-      <div class="frow"><input id="email" type="email" autocomplete="email" placeholder="you@university.edu" required><button class="btn">Continue</button></div></form>
-      <p class="hint">${api.demo ? "Demo mode: any email works, nothing is sent, and the other students are sample data." : "We'll email you a sign-in link. No password needed."}</p>`;
+    : `<form data-form="signin"><div class="frow"><input id="email" type="email" autocomplete="email" placeholder="you@university.edu" required aria-label="University email"><button class="btn">Get started ${icon("arrow")}</button></div></form>
+      <p class="hint">${api.demo ? "Demo mode: any email works, nothing is sent, and the other students are sample data." : "Sign in with your university email. No password needed."}</p>`;
   return `<div class="landing"><div class="lgrid"><div>
-    <h1 class="display">The right team for every group project.</h1>
-    <p class="lead">GroupMatch connects you with classmates and existing groups by grade goals, availability, grades and skills. A good grade shouldn't depend on who you happened to sit next to.</p>
+    <span class="pill"><i></i>For university group projects</span>
+    <h1 class="display">Find your people.<br>Ace the <em>project.</em></h1>
+    <p class="lead">Match with classmates and groups by grade goals, free time, grades and skills. A good grade shouldn't depend on who you sat next to.</p>
     <div class="signin">${form}</div></div>
-    <div class="preview" aria-hidden="true"><div class="ph">${icon("layers")}<b>Statistics I</b><span class="grow"></span>Groups close in 6 days</div>
-      ${rows.map(([n, d, sc, id]) => `<div class="pr"><span class="av">${S.mono(n, id)}</span><div class="nm grow">${n}<small>${d}</small></div><div class="meter"><i style="width:${sc}%"></i></div><span class="score" style="font-size:13px;width:38px">${sc}%</span></div>`).join("")}</div></div>
-    <div class="feats"><div>${icon("target")}<b>Matched on what matters</b><p>Grade goals, pace, free time and skills, weighed into one match score.</p></div>
-      <div>${icon("users")}<b>Solo or as a group</b><p>Join a group with open spots, or fill the open spots in yours.</p></div>
-      <div>${icon("shield")}<b>Verified grades</b><p>Upload a transcript once. It's reviewed, badged, then deleted.</p></div></div></div>`;
+    <div class="hero3d" id="hero3d" aria-hidden="true">${cards.map(([n, d, sc, id], i) => `<div class="hcard"><div class="floaty" style="animation-delay:${i * -2}s"><div class="hp"><img class="dith" src="${id[0] === "g" ? GM.dither.group(["m1", "m2"], 420, 260) : GM.dither.orb(id, 420, 260)}" alt=""><span class="fit">${sc}%<i> match</i></span></div>
+      <div class="hb"><div class="grow"><b>${n}</b><small>${d}</small></div></div></div></div>`).join("")}</div></div>
+    <div class="feats">${[["Matched on what matters", "Grade goals, pace, free time and skills, weighed into one match score.", "f1"], ["Solo or as a group", "Join a group with open spots, or fill the open spots in yours.", "f2"], ["Verified grades", "Upload a transcript once. It's reviewed, badged, then deleted.", "f3"]].map(([t, d, sd], i) => `<div><div class="fp"><img class="dith" src="${i === 1 ? GM.dither.group(["a1", "a2", "a3"], 420, 150) : GM.dither.orb(sd, 420, 150)}" alt=""></div><div class="ft"><b>${t}</b><p>${d}</p></div></div>`).join("")}</div></div>`;
 }
 
 function statusCard(c) {
@@ -237,7 +236,7 @@ function swCard(it, back) {
       ${g.want.length ? `<div class="want">Looking for <b>${esc(g.want.join(", "))}</b></div>` : ""}${whyRow(it)}${g.bio ? `<p class="bio">${esc(g.bio)}</p>` : ""}</div></div>`;
   }
   const p = it.p;
-  return `<div class="sw ${back ? "back" : ""}" ${top}><div class="pic">${portrait(p, { crop: 1 })}<div class="kind">Looking for a group</div><div class="fit">${it.score}%<i> match</i></div>${stamps}</div>
+  return `<div class="sw ${back ? "back" : ""}" ${top}><div class="pic">${portrait(p, { big: 1 })}<div class="kind">Looking for a group</div><div class="fit">${it.score}%<i> match</i></div>${stamps}</div>
     <div class="info"><div class="nmrow"><h3>${esc(p.name)}<small>${esc([p.degree, p.year].filter(Boolean).join(" · "))}</small></h3><button class="ib" data-a="info" data-x="user:${p.id}" aria-label="More about ${esc(first(p.name))}">${icon("info")}</button></div>
     ${gradesRow(p)}${whyRow(it)}${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
     ${(p.good || []).length ? `<div class="good">Good at <b>${esc(p.good.join(", "))}</b></div>` : ""}${endoLine(d.endN[p.id])}</div></div>`;
@@ -302,7 +301,7 @@ function groupsScreen() {
 
 function meScreen() {
   const m = st.me;
-  return `<div class="me-pic" style="margin-top:8px"><span class="av xl">${portrait(m)}</span><div class="grow"><h1 style="margin:0">${esc(m.name)}</h1><span class="hint">${esc([m.degree, m.year].filter(Boolean).join(" · "))}</span></div></div>
+  return `<div class="me-pic" style="margin-top:8px"><span class="av xl">${portrait(m, { big: 1, w: 152, h: 152, px: 2 })}</span><div class="grow"><h1 style="margin:0">${esc(m.name)}</h1><span class="hint">${esc([m.degree, m.year].filter(Boolean).join(" · "))}</span></div></div>
     ${m.bio ? `<p class="bio" style="margin-top:14px">${esc(m.bio)}</p>` : ""}
     <h2>Grades</h2>${gradesRow(m)}${m.show_grades === false ? `<p class="hint">Hidden from your card. Only you see them.</p>` : ""}
     <h2>Good at</h2><p style="margin:0">${esc((m.good || []).join(", ") || "Nothing added yet")}</p>
@@ -352,11 +351,11 @@ function beginSetup(firstTime) {
 function setupScreen() {
   const d = st.d, s = st.step;
   let body = "";
-  if (s === 0) body = `<div class="me-pic"><span class="av xl">${d.photo_url ? `<img class="photo" src="${esc(d.photo_url)}" alt="">` : S.mono(d.name || "?", uidMe())}</span>
+  if (s === 0) body = `<div class="me-pic"><span class="av xl">${portrait({ id: uidMe(), name: d.name, photo_url: d.photo_url }, { big: 1, w: 152, h: 152, px: 2 })}</span>
       <div class="grow" style="display:flex;gap:8px;flex-wrap:wrap">
         <label class="btn ghost sm filebtn">${d.photo_url ? "Change photo" : "Upload photo"}<input type="file" accept="image/*" id="photo-in" aria-label="Upload a photo"></label>
         ${d.photo_url ? `<button class="btn ghost sm" data-a="photo-remove">Remove</button>` : ""}</div></div>
-      <p class="hint">Optional. Without a photo, classmates see your initials.</p>
+      <p class="hint">Optional. Photos are shown in the same blue pixel style. Without one, you get your own pixel planet.</p>
       <label class="f" for="f-name">Full name</label><input id="f-name" type="text" data-f="name" value="${esc(d.name)}" autocomplete="name" maxlength="40">
       <label class="f" for="f-degree">Degree</label><input id="f-degree" type="text" data-f="degree" value="${esc(d.degree)}" placeholder="e.g. Economics" maxlength="50">
       <label class="f" for="f-year">Year</label><select id="f-year" data-f="year">${S.YEARS.map(y => `<option ${y === d.year ? "selected" : ""}>${y}</option>`).join("")}</select>`;
@@ -488,7 +487,7 @@ async function infoSheet(ref, cidOverride) {
   }
   if (!p) return;
   const sc = S.score(st.me, p, st.cd && st.cd.mg ? st.cd.mg.want : null), n = st.cd && st.cd.endN[p.id];
-  sheet(`<div class="bigpic">${portrait(p, { crop: 1 })}</div>
+  sheet(`<div class="bigpic">${portrait(p, { big: 1 })}</div>
     <div class="nmrow" style="margin-top:14px"><h3>${esc(p.name)}<small>${esc([p.degree, p.year].filter(Boolean).join(" · "))}</small></h3><div class="score">${sc.score}%<small>match</small></div></div>
     ${p.bio ? `<p class="bio" style="margin:12px 0">${esc(p.bio)}</p>` : ""}${endoLine(n)}
     <h2>Grades</h2>${gradesRow(p)}
@@ -524,14 +523,15 @@ async function celebrate(r, it, cid) {
   const wa = newbie ? (PH[newbie.id] ? `<a class="btn" href="${esc(S.waLink(PH[newbie.id], r.new_group ? waMsgMatch(newbie, c) : waMsgGroup(newbie, c)))}" target="_blank" rel="noopener">${icon("wa", "wa")}Message ${esc(first(newbie.name))} on WhatsApp</a>` : "")
     : g.whatsapp_link ? `<a class="btn" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">${icon("wa", "wa")}Join the group chat</a>` : "";
   layer.innerHTML = `<div class="match" role="dialog" aria-modal="true"><div>
-    <div class="stack lg" style="justify-content:center">${[st.me, ...show].map(p => `<span class="av">${portrait(p)}</span>`).join("")}</div>
+    <div class="mpic"><img class="dith" src="${GM.dither.group([st.me.id, ...show.map(p => p.id)], 480, 240)}" alt=""></div>
     <h1>${esc(title)}</h1><p>${esc(msg)}</p>
     ${wa}<button class="btn ${wa ? "ghost" : ""}" data-a="tab" data-x="groups">Open group</button><button class="btn ghost" data-a="close-match">Keep browsing</button></div></div>`;
+  burst(innerWidth / 2, innerHeight / 2 - 80, 46);
 }
 
 /* ---------- render ---------- */
 const NAV = [["swipe", "Discover", "layers"], ["requests", "Requests", "inbox"], ["groups", "Groups", "users"], ["me", "Profile", "user"]];
-const LOGO = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="12" r="6.2" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="12" r="6.2" fill="currentColor"/></svg>`;
+const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M2 13.5h20M3 17h18" stroke="#f2f0e9" stroke-width="1.6"/><rect x="15" y="5" width="3" height="3" fill="#f2f0e9" opacity=".55"/></svg>`;
 function renderNav() {
   const badge = k => k === "requests" && st.badge;
   const tabs = $("nav.tabs");
@@ -555,13 +555,46 @@ function render() {
   renderNav();
 }
 
+/* ---------- little effects ---------- */
+function burst(x, y, n = 18) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("i"); d.className = "px"; d.style.left = x + "px"; d.style.top = y + "px";
+    if (i % 3 === 0) d.style.background = "#9fb0ff";
+    document.body.appendChild(d);
+    const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 160;
+    d.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.4)`, opacity: 0 }], { duration: 600 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => d.remove();
+  }
+}
+/* tilt the top card and the landing cards toward the pointer */
+document.addEventListener("pointermove", e => {
+  if (drag || e.pointerType === "touch") return;
+  const top = $("#top");
+  if (top) {
+    const r = top.getBoundingClientRect(), inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+    top.classList.add("tilt");
+    top.style.transform = inside ? `rotateY(${((e.clientX - r.left) / r.width - .5) * 8}deg) rotateX(${-((e.clientY - r.top) / r.height - .5) * 6}deg)` : "";
+  }
+  const h = $("#hero3d");
+  if (h) {
+    const r = h.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    h.querySelectorAll(".hcard").forEach((c, i) => { const k = [1.4, 1, 2][i]; c.style.translate = `${dx * 30 * k}px ${dy * 24 * k}px`; c.style.rotate = `${dx * 4 * k}deg`; });
+  }
+});
+/* swap placeholder planets for dithered photos once they're ready */
+new MutationObserver(() => document.querySelectorAll("img[data-photo]").forEach(img => {
+  const u = img.dataset.photo; img.removeAttribute("data-photo");
+  GM.dither.photo(u, +img.dataset.w, +img.dataset.h, +img.dataset.px).then(d => { img.src = d || u; if (!d) img.classList.remove("dith"); });
+})).observe(document.body, { childList: true, subtree: true });
+
 /* ---------- swiping ---------- */
 let swiping = false;
 async function doSwipe(dir) {
   const it = st.deck[0], el = $("#top"), cid = st.course;
   if (!it || swiping) return;
   swiping = true;
-  if (el) { el.style.transform = `translateX(${dir * 140}%) rotate(${dir * 24}deg)`; el.style.opacity = 0; }
+  if (el) { el.classList.remove("tilt"); el.style.transform = `translateX(${dir * 140}%) rotate(${dir * 24}deg)`; el.style.opacity = 0; }
+  if (dir > 0) { const yb = $(".rb.yes"); if (yb) { const r = yb.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); } }
   const wait = new Promise(r => setTimeout(r, 250));
   try {
     const [r] = await Promise.all([api.rpc("swipe", { p_course: cid, p_kind: it.kind, p_target: it.id, p_dir: dir }), wait]);
@@ -575,11 +608,12 @@ async function doSwipe(dir) {
   render();
 }
 let drag = null;
-document.addEventListener("pointerdown", e => { const el = e.target.closest("#top"); if (!el || e.target.closest("button,a")) return; drag = { el, x: e.clientX, y: e.clientY, dx: 0 }; el.classList.add("drag"); el.setPointerCapture(e.pointerId); });
+document.addEventListener("pointerdown", e => { const el = e.target.closest("#top"); if (!el || e.target.closest("button,a")) return; drag = { el, x: e.clientX, y: e.clientY, dx: 0 }; el.classList.remove("tilt"); el.classList.add("drag"); el.setPointerCapture(e.pointerId); });
 document.addEventListener("pointermove", e => {
   if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.dx = dx;
   drag.el.style.transform = `translate(${dx}px,${dy * .25}px) rotate(${dx / 18}deg)`;
-  drag.el.querySelector(".yes").style.opacity = Math.max(0, dx / 90); drag.el.querySelector(".no").style.opacity = Math.max(0, -dx / 90);
+  const sy = drag.el.querySelector(".yes"), sn = drag.el.querySelector(".no"), ky = Math.min(1, Math.max(0, dx / 90)), kn = Math.min(1, Math.max(0, -dx / 90));
+  sy.style.opacity = ky; sy.style.transform = `translate(-50%,-50%) scale(${.85 + ky * .15}) rotate(-4deg)`; sn.style.opacity = kn; sn.style.transform = `translate(-50%,-50%) scale(${.85 + kn * .15}) rotate(4deg)`;
 });
 const endDrag = () => {
   if (!drag) return; const { el, dx } = drag; drag = null; el.classList.remove("drag");
