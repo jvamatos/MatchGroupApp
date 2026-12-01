@@ -44,16 +44,16 @@ function gradesRow(p, scaleFor) {
 }
 const endoLine = n => n ? `<div class="endo">${icon("thumb")}${plural(n, "teammate")} would work with them again</div>` : "";
 function availGrid(mine, theirs, edit) {
-  let h = '<div class="grid"><span></span>' + S.TIMES.map(t => `<span class="h">${t}</span>`).join("");
+  let h = `<div class="board${edit ? " editable" : ""}"><div class="grid"><span></span>` + S.TIMES.map(t => `<span class="h">${t}</span>`).join("");
   S.DAYS.forEach(d => {
-    h += `<span>${d}</span>`;
+    h += `<span class="dl">${d}</span>`;
     S.TIMES.forEach((t, ti) => {
       const k = d + "-" + ti, a = (mine || []).includes(k), b = theirs && theirs.includes(k);
       h += edit ? `<button class="cell ${a ? "on" : ""}" data-a="slot" data-x="${k}" aria-pressed="${a}" aria-label="${d} ${t}"></button>`
         : `<span class="cell ${theirs ? (a && b ? "both" : b ? "theirs" : "") : (a ? "on" : "")}"></span>`;
     });
   });
-  return h + "</div>";
+  return h + "</div></div>";
 }
 const crew = (g, big) => {
   if (big) return `<img class="dith" src="${GM.dither.group([...(g.members || []).map(m => ({ seed: m.id, label: S.initials(m.name) })), ...Array(g.offline_count || 0).fill(0).map((_, i) => ({ seed: g.id + "f" + i, label: "+" }))], 480, 360)}" alt="">`;
@@ -401,7 +401,10 @@ function adminScreen() {
 }
 
 /* ---------- profile setup (first time and edit) ---------- */
-const STEPS = ["About you", "Your WhatsApp", "What grade are you after?", "How do you work?", "When are you free?", "Grades & strengths"];
+const STEPS = ["Deal yourself in", "Where do we reach you?", "What are you playing for?", "How do you play?", "When are you at the table?", "Show your hand"];
+const SHORT = ["You", "WhatsApp", "Goal", "Style", "Free time", "Hand"];
+const SUITS = ["♣", "♦", "♥", "♠"];
+const GOALCHIP = [["Pass", "#e9e5da", "#5b5f5a"], ["Solid", "#c8283c", "#fff"], ["High", "#0d7a4c", "#fff"], ["Top", "#1d1f1c", "#e6bf4a"]];
 function beginSetup(firstTime) {
   const m = st.me;
   st.d = {
@@ -413,42 +416,79 @@ function beginSetup(firstTime) {
   run(async () => { st.verif = (await api.q("verifications", { eq: { user_id: uidMe() } }))[0] || null; if (st.step === 5) render(); });
   render();
 }
+/* the live "player card" that fills in while you answer */
+function playerCard() {
+  const d = st.d, ini = S.initials(d.name || "?"), suit = SUITS[d.goal] || "♠";
+  const a = String(d.avg_grade).trim();
+  const rows = [["Playing for", S.GOALS[d.goal][0]], ["Style", S.PACE[d.pace][0] + " · " + S.MEET[d.meet].toLowerCase()],
+    ["Hand", d.good.slice(0, 3).join(", ") || "—"], ["Grades", a && !isNaN(+a.replace(",", ".")) ? S.gradeTxt(+a.replace(",", "."), d.grade_scale) : "—"]];
+  const free = S.DAYS.map(dd => `<i class="${S.TIMES.some((_, ti) => d.availability.includes(dd + "-" + ti)) ? "on" : ""}" title="${dd}">${dd === "Weekend" ? "S" : dd[0]}</i>`).join("");
+  return `<div class="pcard ${d.goal >= 2 ? "red" : ""}" id="pcard" aria-label="Preview of your card">
+    <div class="pc-c tl"><b>${esc(ini)}</b><span>${suit}</span></div><div class="pc-c br"><b>${esc(ini)}</b><span>${suit}</span></div>
+    <div class="pc-pic">${portrait({ id: uidMe(), name: d.name, photo_url: d.photo_url }, { big: 1, w: 240, h: 170, px: 2 })}</div>
+    <div class="pc-name">${esc(d.name || "Your name")}</div>
+    <div class="pc-sub">${esc([d.degree || "Your degree", d.year].join(" · "))}</div>
+    <dl class="pc-rows">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    <div class="pc-free">${free}</div></div>`;
+}
+const refreshCard = () => { const el = $("#pcard"); if (el) el.outerHTML = playerCard(); };
 function setupScreen() {
   const d = st.d, s = st.step;
-  let body = "";
-  if (s === 0) body = `<div class="me-pic"><span class="av xl">${portrait({ id: uidMe(), name: d.name, photo_url: d.photo_url }, { big: 1, w: 152, h: 152, px: 2 })}</span>
-      <div class="grow" style="display:flex;gap:8px;flex-wrap:wrap">
-        <label class="btn ghost sm filebtn">${d.photo_url ? "Change photo" : "Upload photo"}<input type="file" accept="image/*" id="photo-in" aria-label="Upload a photo"></label>
-        ${d.photo_url ? `<button class="btn ghost sm" data-a="photo-remove">Remove</button>` : ""}</div></div>
-      <p class="hint">Optional. Photos are shown in the same blue pixel style. Without one, you get your own pixel planet.</p>
-      <label class="f" for="f-name">Full name</label><input id="f-name" type="text" data-f="name" value="${esc(d.name)}" autocomplete="name" maxlength="40">
-      <label class="f" for="f-degree">Degree</label><input id="f-degree" type="text" data-f="degree" value="${esc(d.degree)}" placeholder="e.g. Economics" maxlength="50">
-      <label class="f" for="f-year">Year</label><select id="f-year" data-f="year">${S.YEARS.map(y => `<option ${y === d.year ? "selected" : ""}>${y}</option>`).join("")}</select>`;
-  if (s === 1) body = `<p class="sub">When you match with someone, they get a button that opens WhatsApp with a message ready to send.</p>
-      <label class="f" for="f-phone">WhatsApp number, with country code</label><input id="f-phone" type="tel" data-f="phone" value="${esc(d.phone)}" placeholder="+351 912 345 678" autocomplete="tel">
-      <p class="hint">Only people in a group with you can see it. Never shown on your card.</p>`;
-  if (s === 2) body = `<p class="sub">Be honest. You get matched with people who want the same thing.</p>` + S.GOALS.map((g, i) => `<button class="opt ${d.goal === i ? "on" : ""}" data-a="set" data-k="goal" data-x="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("");
-  if (s === 3) body = S.PACE.map((g, i) => `<button class="opt ${d.pace === i ? "on" : ""}" data-a="set" data-k="pace" data-x="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("") +
-      `<label class="f">Meetings</label><div class="chips">${S.MEET.map((g, i) => `<button class="chip ${d.meet === i ? "on" : ""}" data-a="set" data-k="meet" data-x="${i}">${g}</button>`).join("")}</div>
-      <label class="f" for="f-bio">Say something about yourself <span class="hint">(shown on your card)</span></label><textarea id="f-bio" data-f="bio" maxlength="160" placeholder="e.g. I make the slides look good and I'm never late">${esc(d.bio)}</textarea>`;
-  if (s === 4) body = `<p class="sub">Tap the times you could usually meet up.</p>` + availGrid(d.availability, null, true);
+  let body = "", sub = "";
+  if (s === 0) {
+    sub = "This is the card classmates see when they swipe. Make it look like you.";
+    body = `<div class="upl"><span class="av xl">${portrait({ id: uidMe(), name: d.name, photo_url: d.photo_url }, { big: 1, w: 152, h: 152, px: 2 })}</span>
+      <div class="grow"><b>${d.photo_url ? "Looking good" : "Add a photo"}</b><p class="hint" style="margin:2px 0 10px">Optional. Photos get the same green pixel look. Without one, you're your own lottery ball.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn ghost sm filebtn">${d.photo_url ? "Change photo" : "Upload photo"}<input type="file" accept="image/*" id="photo-in" aria-label="Upload a photo"></label>
+      ${d.photo_url ? `<button class="btn ghost sm" data-a="photo-remove">Remove</button>` : ""}</div></div></div>
+      <label class="f" for="f-name">Full name</label><input id="f-name" type="text" data-f="name" value="${esc(d.name)}" autocomplete="name" maxlength="40" placeholder="e.g. Maria Santos">
+      <div class="two"><div><label class="f" for="f-degree">Degree</label><input id="f-degree" type="text" data-f="degree" value="${esc(d.degree)}" placeholder="e.g. Economics" maxlength="50"></div>
+      <div><label class="f" for="f-year">Year</label><select id="f-year" data-f="year">${S.YEARS.map(y => `<option ${y === d.year ? "selected" : ""}>${y}</option>`).join("")}</select></div></div>`;
+  }
+  if (s === 1) {
+    sub = "When you match, your teammate taps one button and WhatsApp opens with this, ready to send:";
+    body = `<div class="wa-prev" aria-hidden="true"><div class="wa-top">${icon("wa", "wa")}<b>Maria Santos</b><span>online</span></div>
+      <div class="bubble">Hi ${esc(first(d.name) === "Someone" ? "there" : first(d.name))}! It's Maria from Full House. We matched for Statistics I. Want to set up our group?<span class="t">14:02</span></div></div>
+      <label class="f" for="f-phone">Your WhatsApp number, with country code</label><input id="f-phone" type="tel" data-f="phone" value="${esc(d.phone)}" placeholder="+351 912 345 678" autocomplete="tel">
+      <p class="hint lockline">${icon("lock")}Only people in a group with you can see it. Never shown on your card.</p>`;
+  }
+  if (s === 2) {
+    sub = "Be honest. You get matched with people who want the same thing.";
+    body = `<div class="gchips" role="radiogroup" aria-label="Grade goal">${S.GOALS.map((g, i) => { const [lab, bg, fg] = GOALCHIP[i]; return `<button class="gchip ${d.goal === i ? "on" : ""}" role="radio" aria-checked="${d.goal === i}" data-a="set" data-k="goal" data-x="${i}">
+      <span class="coin" style="--c:${bg};--f:${fg}"><span>${lab}</span></span><b>${g[0]}</b><small>${g[1]}</small></button>`; }).join("")}</div>`;
+  }
+  if (s === 3) {
+    sub = "Your rhythm, and how you like to meet.";
+    const PC = [["E", "♠"], ["S", "♦"], ["L", "♣"]];
+    body = `<div class="pcards" role="radiogroup" aria-label="Work pace">${S.PACE.map((g, i) => `<button class="pc ${d.pace === i ? "on" : ""} ${i === 1 ? "red" : ""}" role="radio" aria-checked="${d.pace === i}" data-a="set" data-k="pace" data-x="${i}">
+      <span class="k tl">${PC[i][0]}<i>${PC[i][1]}</i></span><span class="big">${PC[i][1]}</span><b>${g[0]}</b><small>${g[1]}</small><span class="k br">${PC[i][0]}<i>${PC[i][1]}</i></span></button>`).join("")}</div>
+      <label class="f">Meetings</label><div class="seg three">${S.MEET.map((g, i) => `<button class="${d.meet === i ? "on" : ""}" data-a="set" data-k="meet" data-x="${i}">${g}</button>`).join("")}</div>
+      <label class="f" for="f-bio">One line about you <span class="hint">(on your card)</span></label><textarea id="f-bio" data-f="bio" maxlength="160" placeholder="e.g. I make the slides look good and I'm never late">${esc(d.bio)}</textarea>`;
+  }
+  if (s === 4) {
+    sub = "Tap the slots where you could usually meet. Each one gets a chip.";
+    body = availGrid(d.availability, null, true) + `<p class="hint" style="margin-top:10px">${plural(d.availability.length, "slot")} picked. More slots, more matches.</p>`;
+  }
   if (s === 5) {
+    sub = "Optional, but it helps. Verified grades get a badge.";
     const v = st.verif, verified = st.me.grades_verified;
-    body = `<label class="f" for="f-avg">Average grade <span class="hint">(optional)</span></label>
+    body = `<div class="score-card"><label class="f" for="f-avg" style="margin-top:0">Average grade</label>
       <div class="frow"><input id="f-avg" type="text" inputmode="decimal" data-f="avg_grade" placeholder="e.g. 15.5" value="${esc(d.avg_grade)}"><select class="narrow" data-f="grade_scale" aria-label="Grading scale">${S.SCALES.map(x => `<option value="${x}" ${+d.grade_scale === x ? "selected" : ""}>${x === 4 ? "/ 4 GPA" : "/ " + x}</option>`).join("")}</select></div>
-      <label class="f">Best subjects <span class="hint">(up to 3)</span></label>
+      <label class="f">Best subjects</label>
       ${d.best.map((b, i) => `<div class="frow"><input type="text" data-bi="${i}" data-bk="0" placeholder="Subject" value="${esc(b[0])}" aria-label="Subject ${i + 1}" maxlength="40"><input type="text" class="narrow" data-bi="${i}" data-bk="1" placeholder="Grade" value="${esc(b[1])}" aria-label="Grade ${i + 1}" maxlength="8"></div>`).join("")}
-      <label class="check"><input type="checkbox" data-f="show_grades" ${d.show_grades ? "checked" : ""}> Show my grades on my card</label>
-      <div class="card" style="margin-top:16px"><b>${verified ? "✓ Your grades are verified" : "Get a ✓ Verified badge"}</b>
-        <p class="hint" style="margin:4px 0 10px">${verified ? "Changing your grades removes the badge until you're checked again." : v && v.status === "pending" ? "Thanks! Your screenshot is waiting to be checked." : v && v.status === "rejected" ? "Your last screenshot didn't match. You can try again." : "Upload a screenshot of your official grades. We check it matches, give you the badge, then delete the screenshot."}</p>
-        ${verified || (v && v.status === "pending") ? "" : `<label class="btn ghost sm filebtn">Upload screenshot<input type="file" accept="image/*" id="ver-in" aria-label="Upload grade screenshot"></label>`}</div>
+      <label class="check"><input type="checkbox" data-f="show_grades" ${d.show_grades ? "checked" : ""}> Show my grades on my card</label></div>
+      <div class="verify"><div class="seal">${icon("shield")}</div><div class="grow"><b>${verified ? "Your grades are verified" : "Get the Verified badge"}</b>
+        <p class="hint" style="margin:2px 0 10px">${verified ? "Changing your grades removes the badge until you're checked again." : v && v.status === "pending" ? "Thanks! Your screenshot is waiting to be checked." : v && v.status === "rejected" ? "Your last screenshot didn't match. You can try again." : "Upload a screenshot of your official grades. We check it, give you the badge, then delete the screenshot."}</p>
+        ${verified || (v && v.status === "pending") ? "" : `<label class="btn ghost sm filebtn">Upload screenshot<input type="file" accept="image/*" id="ver-in" aria-label="Upload grade screenshot"></label>`}</div></div>
       <label class="f" for="f-good">What are you good at?</label>
       <form data-form="good" class="frow"><input id="f-good" type="text" placeholder="e.g. Excel, public speaking" maxlength="30"><button class="btn narrow">Add</button></form>
       <div class="chips wrap">${d.good.map(g => `<button class="chip on" data-a="good-rm" data-x="${esc(g)}">${esc(g)} ✕</button>`).join("")}${S.SKILLS.filter(x => !S.lc(d.good).includes(x.toLowerCase())).map(x => `<button class="chip" data-a="good-add" data-x="${esc(x)}">+ ${esc(x)}</button>`).join("")}</div>`;
   }
-  return `<p class="sub" style="margin:4px 0 8px">${s + 1} of ${STEPS.length}</p><div class="bar"><i style="width:${(s + 1) / STEPS.length * 100}%"></i></div>
-    <h1 style="margin-top:16px">${STEPS[s]}</h1>${body}
-    <div class="foot">${s ? `<button class="btn ghost" data-a="back">Back</button>` : st.setupMode === "edit" ? `<button class="btn ghost" data-a="tab" data-x="me">Cancel</button>` : ""}<button class="btn wide" data-a="next">${s === STEPS.length - 1 ? (st.setupMode === "edit" ? "Save" : "Start swiping") : "Next"}</button></div>`;
+  const steps = `<div class="csteps" role="list">${STEPS.map((t, i) => `<button role="listitem" class="cs ${i < s ? "done" : i === s ? "cur" : ""}" ${i < s ? `data-a="goto" data-x="${i}"` : "disabled"} aria-label="Step ${i + 1}: ${SHORT[i]}${i < s ? ", done" : ""}"><span class="coin"><span>${i < s ? "✓" : i + 1}</span></span><small>${SHORT[i]}</small></button>`).join("")}</div>`;
+  const last = s === STEPS.length - 1;
+  return `<div class="setup"><aside class="setup-card">${playerCard()}<p class="hint" style="text-align:center;margin-top:12px">Your card, live</p></aside>
+    <div class="setup-main">${steps}<h1 class="st-title">${STEPS[s]}</h1><p class="sub">${sub}</p>${body}
+    <div class="foot">${s ? `<button class="btn ghost" data-a="back">Back</button>` : st.setupMode === "edit" ? `<button class="btn ghost" data-a="tab" data-x="me">Cancel</button>` : ""}<button class="btn wide" data-a="next">${last ? (st.setupMode === "edit" ? "Save my card" : "Shuffle up & deal") : "Next"} ${icon("arrow")}</button></div></div></div>`;
 }
 function addGood(v) { v = String(v || "").trim().slice(0, 30); if (v && !S.lc(st.d.good).includes(v.toLowerCase()) && st.d.good.length < 10) st.d.good.push(v); }
 async function setupNext() {
@@ -547,7 +587,7 @@ async function infoSheet(ref, cidOverride) {
       <div class="why" style="margin-top:8px">${sc.why.map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join("")}</div>
       <h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av">${portrait(m)}</div><div class="nm grow">${esc(m.name)}<small>${esc([m.degree, m.year].filter(Boolean).join(" · "))}</small></div></div>`).join("")}
       ${g.members.map(m => `<div style="margin:6px 0">${esc(first(m.name))}: ${gradesRow(m)}</div>`).join("")}
-      <h2>Free time</h2><p class="hint" style="margin-top:-4px">Green: you're all free.</p>${availGrid(st.me.availability, gp.availability)}
+      <h2>Free time</h2><p class="hint" style="margin-top:-4px">Gold chip: you're all free.</p>${availGrid(st.me.availability, gp.availability)}
       <div class="acts"><button class="btn ghost full" data-a="close">Close</button></div>`);
   }
   if (!p) return;
@@ -559,7 +599,7 @@ async function infoSheet(ref, cidOverride) {
     <h2>Good at</h2><p style="margin:0">${esc((p.good || []).join(", ") || "—")}</p>
     <h2>How they work</h2><dl class="kv"><dt>Goal</dt><dd>${S.GOALS[p.goal][0]}</dd><dt>Pace</dt><dd>${S.PACE[p.pace][0]}</dd><dt>Meet</dt><dd>${S.MEET[p.meet]}</dd></dl>
     <div class="why" style="margin-top:12px">${sc.why.map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join("")}</div>
-    <h2>Free time</h2><p class="hint" style="margin-top:-4px">Green: you're both free. Grey: only ${esc(first(p.name))}.</p>${availGrid(st.me.availability, p.availability)}
+    <h2>Free time</h2><p class="hint" style="margin-top:-4px">Gold chip: you're both free. Outline: only ${esc(first(p.name))}.</p>${availGrid(st.me.availability, p.availability)}
     <div class="acts" style="margin-top:20px"><button class="btn ghost wide" data-a="close">Close</button><button class="btn danger" data-a="report" data-x="${p.id}">Report</button><button class="btn danger" data-a="block" data-x="${p.id}">Block</button></div>`);
 }
 function reportSheet(id) {
@@ -616,7 +656,7 @@ function render() {
   root.innerHTML = `<div class="shell ${inApp ? "in" : ""}">
     ${inApp ? `<aside class="side"><div class="logo">${LOGO}${name}</div><div id="sidenav"></div><div class="foot-note">${api.demo ? `<button class="demo" data-a="demo">Demo mode</button>` : esc(st.user.email)}</div></aside>` : ""}
     <div class="mainwrap"><header class="top"><div class="logo">${LOGO}${name}</div>${api.demo ? `<button class="demo" data-a="demo">Demo</button>` : ""}</header>
-    <main id="view" class="${st.user ? "" : "wide"}">${body}</main></div></div>${inApp ? `<nav class="tabs"></nav>` : ""}`;
+    <main id="view" class="${!st.user ? "wide" : st.tab === "setup" ? "mid" : ""}">${body}</main></div></div>${inApp ? `<nav class="tabs"></nav>` : ""}`;
   renderNav();
 }
 
@@ -773,6 +813,7 @@ const A = {
   edit: () => beginSetup(false),
   next: () => setupNext(),
   back: () => { st.step--; window.scrollTo(0, 0); render(); },
+  goto: b => { st.step = +b.dataset.x; window.scrollTo(0, 0); render(); },
   set: b => { st.d[b.dataset.k] = +b.dataset.x; render(); },
   slot: b => { const a = st.d.availability, v = b.dataset.x; a.includes(v) ? a.splice(a.indexOf(v), 1) : a.push(v); render(); },
   "good-add": b => { addGood(b.dataset.x); render(); },
@@ -823,13 +864,13 @@ document.addEventListener("submit", e => { const f = e.target.closest("[data-for
 document.addEventListener("input", e => {
   const t = e.target, d = t.dataset;
   if (t.id === "course-q") { const pos = t.selectionStart; coursesSheet(t.value); const n = $("#course-q"); n.focus(); n.setSelectionRange(pos, pos); return; }
-  if (d.f && st.d) st.d[d.f] = t.type === "checkbox" ? t.checked : t.value;
+  if (d.f && st.d) { st.d[d.f] = t.type === "checkbox" ? t.checked : t.value; refreshCard(); }
   if (d.bi !== undefined && st.d) st.d.best[+d.bi][+d.bk] = t.value;
   if (d.t && st.t) st.t[d.t] = t.value;
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.dataset.f && st.d) st.d[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value;
+  if (t.dataset.f && st.d) { st.d[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; refreshCard(); }
   if (t.id === "photo-in" && t.files[0]) run(async () => {
     toast("Uploading…");
     const blob = await S.shrinkImage(t.files[0], 700);
