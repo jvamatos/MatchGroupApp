@@ -1,7 +1,7 @@
 /* GroupMatch app: screens, actions and the swipe deck. */
 (() => {
 const S = GM.shared, CFG = window.GM_CONFIG || {};
-const { esc, first, face, portrait, uniq } = S;
+const { esc, first, face, portrait, uniq, icon } = S;
 const live = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
 const api = live ? GM.liveBackend(CFG) : GM.demoBackend();
 const $ = s => document.querySelector(s);
@@ -42,7 +42,7 @@ function gradesRow(p, scaleFor) {
   if (p.show_grades === false || (p.avg_grade == null && !best.length)) return `<div class="grades"><span class="hid">Grades hidden</span></div>`;
   return `<div class="grades">${p.avg_grade != null ? `<span class="gpa">${esc(S.gradeTxt(p.avg_grade, p.grade_scale))}</span>` : ""}${best.map(([s, g]) => `<span>${esc(g)} in ${esc(s)}</span>`).join("")}${p.grades_verified ? `<span class="ver">✓ Verified</span>` : `<span class="self">self-reported</span>`}</div>`;
 }
-const endoLine = n => n ? `<div class="endo">👍 ${plural(n, "person")} would work with ${n === 1 ? "them" : "them"} again</div>` : "";
+const endoLine = n => n ? `<div class="endo">${icon("thumb")}${plural(n, "teammate")} would work with them again</div>` : "";
 function availGrid(mine, theirs, edit) {
   let h = '<div class="grid"><span></span>' + S.TIMES.map(t => `<span class="h">${t}</span>`).join("");
   S.DAYS.forEach(d => {
@@ -55,13 +55,14 @@ function availGrid(mine, theirs, edit) {
   });
   return h + "</div>";
 }
-const crew = g => {
-  const fs = [...g.members.map(m => portrait(m)), ...Array(g.offline_count || 0).fill(face(S.FRIEND))].slice(0, 4);
-  return `<div class="crew" style="background:${gbg(g.id)}">${fs.map(h => `<div class="cm">${h}</div>`).join("")}</div>`;
+const crew = (g, big) => {
+  const fs = [...g.members.map(m => portrait(m)), ...Array(g.offline_count || 0).fill(S.friendAv)].slice(0, 5);
+  const h = `<div class="stack ${big ? "lg" : ""}">${fs.map(x => `<span class="av">${x}</span>`).join("")}</div>`;
+  return big ? `<div class="stackwrap">${h}</div>` : h;
 };
-const waMsgMatch = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)} from GroupMatch 👋 We matched for ${c ? c.name : "our course"}. Want to set up our group?`;
-const waMsgGroup = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)}, we're in the same ${c ? c.name : ""} group on GroupMatch 🎉`;
-const waBtn = (phone, text, label) => phone ? `<a class="btn wa sm" href="${esc(S.waLink(phone, text))}" target="_blank" rel="noopener">${label || "WhatsApp"}</a>` : `<span class="hint">No number yet</span>`;
+const waMsgMatch = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)} from GroupMatch. We matched for ${c ? c.name : "our course"}. Want to set up our group?`;
+const waMsgGroup = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)}, we're in the same ${c ? c.name : ""} group on GroupMatch.`;
+const waBtn = (phone, text, label) => phone ? `<a class="btn wa sm" href="${esc(S.waLink(phone, text))}" target="_blank" rel="noopener">${icon("wa", "wa")}${label || "WhatsApp"}</a>` : `<span class="hint">No number yet</span>`;
 
 /* ---------- loading data ---------- */
 async function loadBase() {
@@ -193,19 +194,23 @@ async function openTab(t) {
 
 /* ---------- screens ---------- */
 function welcome() {
-  const demo = [{ skin: "#c68a62", hc: "#2b1a12", st: "long", bg: "#ffd166", sh: "#ef476f", gl: 0 }, { skin: "#8d5a3b", hc: "#141414", st: "bun", bg: "#c3b6f4", sh: "#1c2340", gl: 1 }, { skin: "#f3d2b8", hc: "#6b3e26", st: "curly", bg: "#ffb4a2", sh: "#3a86ff", gl: 0 }];
   const sent = st.sentTo;
-  return `<div class="welcome">
-    <div class="hero" aria-hidden="true">${demo.map(a => `<div class="hc">${face(a, { crop: 1 })}</div>`).join("")}<div class="hs">TEAM UP</div></div>
-    <h1>Find your people for uni projects</h1>
-    <p class="sub">Swipe on classmates and groups looking for members. Match on goals, grades and free time, then say hi on WhatsApp.</p>
-    ${sent ? `<div class="card"><b>Check your email</b><p class="hint" style="margin:4px 0 10px">We sent a sign-in link to <b>${esc(sent)}</b>. Open it on this phone, or type the 6-digit code from the email.</p>
-      <form data-form="code" class="frow"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" aria-label="Code from the email"><button class="btn narrow">Sign in</button></form>
+  const rows = [["Maria Santos", "Economics · aiming for a top grade", 94, "u1"], ["Stats Study Crew", "Group · 2 of 4 · needs writing", 88, "g1"], ["Lucas Moreau", "Economics · report writing, editing", 81, "u4"], ["Daniel Okafor", "Computer Science · Python, Excel", 76, "u6"]];
+  const form = sent ? `<div class="card"><b>Check your inbox</b><p class="hint" style="margin:4px 0 12px">We sent a sign-in link to <b>${esc(sent)}</b>. Open it on this device, or enter the 6-digit code.</p>
+      <form data-form="code" class="frow"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" aria-label="Code from the email"><button class="btn">Sign in</button></form>
       <button class="btn ghost sm" data-a="email-reset">Use a different email</button></div>`
-      : `<form data-form="signin"><label class="f" for="email">Your university email</label>
-      <div class="frow"><input id="email" type="email" autocomplete="email" placeholder="you@university.edu" required><button class="btn narrow">Continue</button></div></form>
-      <p class="hint">${api.demo ? "Demo mode: any email works and nothing is sent. The other students are made up." : "We'll email you a sign-in link. No password needed."}</p>`}
-  </div>`;
+    : `<form data-form="signin"><label class="f" for="email" style="margin-top:0">University email</label>
+      <div class="frow"><input id="email" type="email" autocomplete="email" placeholder="you@university.edu" required><button class="btn">Continue</button></div></form>
+      <p class="hint">${api.demo ? "Demo mode: any email works, nothing is sent, and the other students are sample data." : "We'll email you a sign-in link. No password needed."}</p>`;
+  return `<div class="landing"><div class="lgrid"><div>
+    <h1 class="display">The right team for every group project.</h1>
+    <p class="lead">GroupMatch connects you with classmates and existing groups by grade goals, availability, grades and skills. A good grade shouldn't depend on who you happened to sit next to.</p>
+    <div class="signin">${form}</div></div>
+    <div class="preview" aria-hidden="true"><div class="ph">${icon("layers")}<b>Statistics I</b><span class="grow"></span>Groups close in 6 days</div>
+      ${rows.map(([n, d, sc, id]) => `<div class="pr"><span class="av">${S.mono(n, id)}</span><div class="nm grow">${n}<small>${d}</small></div><div class="meter"><i style="width:${sc}%"></i></div><span class="score" style="font-size:13px;width:38px">${sc}%</span></div>`).join("")}</div></div>
+    <div class="feats"><div>${icon("target")}<b>Matched on what matters</b><p>Grade goals, pace, free time and skills, weighed into one match score.</p></div>
+      <div>${icon("users")}<b>Solo or as a group</b><p>Join a group with open spots, or fill the open spots in yours.</p></div>
+      <div>${icon("shield")}<b>Verified grades</b><p>Upload a transcript once. It's reviewed, badged, then deleted.</p></div></div></div>`;
 }
 
 function statusCard(c) {
@@ -213,27 +218,27 @@ function statusCard(c) {
   const seg = `<div class="seg" role="group" aria-label="Your situation"><button class="${mg ? "" : "on"}" data-a="mode" data-x="solo">I need a group</button><button class="${mg ? "on" : ""}" data-a="mode" data-x="group">My group needs people</button></div>`;
   if (!mg) return seg + `<div class="status"><div class="grow"><b>Looking for a group</b><small>Ideal size: ${d.pref} people · swipe on groups or on people to start one</small></div><button class="edit" data-a="pref">Edit</button></div>`;
   const others = mg.members.filter(m => m.id !== uidMe());
-  const fs = [...mg.members.map(m => portrait(m)), ...Array(mg.offline_count).fill(face(S.FRIEND))];
+  const fs = [...mg.members.map(m => portrait(m)), ...Array(mg.offline_count).fill(S.friendAv)];
   const dots = Array.from({ length: Math.min(mg.target_size, 6) }, (_, i) => fs[i] ? `<span class="f">${fs[i]}</span>` : "<span></span>").join("");
   const names = [...others.map(m => first(m.name)), ...(mg.offline_count ? [plural(mg.offline_count, "friend")] : [])];
   const need = mg.target_size - mg.size;
-  return seg + `<div class="status"><div class="grow"><b>${esc(mg.name || "Your group")} · ${mg.size}/${mg.target_size}</b><small>${esc(names.length ? "You + " + names.join(", ") : "Just you so far")} · ${need > 0 ? "needs " + need + " more" : "complete 🎉"}${mg.want.length ? " · wants " + esc(mg.want.join(", ")) : ""}</small></div><div class="slots">${dots}</div><button class="edit" data-a="team">Edit</button></div>`;
+  return seg + `<div class="status"><div class="grow"><b>${esc(mg.name || "Your group")} · ${mg.size}/${mg.target_size}</b><small>${esc(names.length ? "You + " + names.join(", ") : "Just you so far")} · ${need > 0 ? "needs " + need + " more" : "complete"}${mg.want.length ? " · wants " + esc(mg.want.join(", ")) : ""}</small></div><div class="slots">${dots}</div><button class="edit" data-a="team">Edit</button></div>`;
 }
-const stamps = `<div class="stamp yes">TEAM UP</div><div class="stamp no">NOPE</div>`;
+const stamps = `<div class="stamp yes">Interested</div><div class="stamp no">Skip</div>`;
 const whyRow = it => it.why.length ? `<div class="why">${it.why.slice(0, 2).map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join("")}</div>` : "";
 function swCard(it, back) {
   const top = back ? `aria-hidden="true"` : `id="top"`;
   const d = st.cd;
   if (it.kind === "group") {
     const g = it.g, need = g.target_size - g.size;
-    return `<div class="sw ${back ? "back" : ""}" ${top}><div class="pic">${crew(g)}<div class="kind">Group · needs ${need} more</div><div class="fit">${it.score}% fit</div>${stamps}</div>
-      <div class="info"><div class="nmrow"><h3>${esc(g.name || "Group of " + g.size)}<small>${esc(g.members.map(m => first(m.name)).join(", "))}${g.offline_count ? " + " + plural(g.offline_count, "friend") : ""} · ${g.size} of ${g.target_size}</small></h3><button class="ib" data-a="info" data-x="group:${g.id}" aria-label="More about this group">i</button></div>
+    return `<div class="sw ${back ? "back" : ""}" ${top}><div class="pic">${crew(g, 1)}<div class="kind">Group · ${plural(need, "open spot")}</div><div class="fit">${it.score}%<i> match</i></div>${stamps}</div>
+      <div class="info"><div class="nmrow"><h3>${esc(g.name || "Group of " + g.size)}<small>${esc(g.members.map(m => first(m.name)).join(", "))}${g.offline_count ? " + " + plural(g.offline_count, "friend") : ""} · ${g.size} of ${g.target_size}</small></h3><button class="ib" data-a="info" data-x="group:${g.id}" aria-label="More about this group">${icon("info")}</button></div>
       ${gradesRow({ isGroupCard: 1, shownNorm: it.gp.shownNorm }, st.me.grade_scale)}
-      ${g.want.length ? `<div class="want">Looking for: ${esc(g.want.join(", "))}</div>` : ""}${whyRow(it)}${g.bio ? `<p class="bio">${esc(g.bio)}</p>` : ""}</div></div>`;
+      ${g.want.length ? `<div class="want">Looking for <b>${esc(g.want.join(", "))}</b></div>` : ""}${whyRow(it)}${g.bio ? `<p class="bio">${esc(g.bio)}</p>` : ""}</div></div>`;
   }
   const p = it.p;
-  return `<div class="sw ${back ? "back" : ""}" ${top}><div class="pic">${portrait(p, { crop: 1 })}<div class="kind solo">Solo · looking for a group</div><div class="fit">${it.score}% fit</div>${stamps}</div>
-    <div class="info"><div class="nmrow"><h3>${esc(first(p.name))}<small>${esc([p.degree, p.year].filter(Boolean).join(" · "))}</small></h3><button class="ib" data-a="info" data-x="user:${p.id}" aria-label="More about ${esc(first(p.name))}">i</button></div>
+  return `<div class="sw ${back ? "back" : ""}" ${top}><div class="pic">${portrait(p, { crop: 1 })}<div class="kind">Looking for a group</div><div class="fit">${it.score}%<i> match</i></div>${stamps}</div>
+    <div class="info"><div class="nmrow"><h3>${esc(p.name)}<small>${esc([p.degree, p.year].filter(Boolean).join(" · "))}</small></h3><button class="ib" data-a="info" data-x="user:${p.id}" aria-label="More about ${esc(first(p.name))}">${icon("info")}</button></div>
     ${gradesRow(p)}${whyRow(it)}${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
     ${(p.good || []).length ? `<div class="good">Good at <b>${esc(p.good.join(", "))}</b></div>` : ""}${endoLine(d.endN[p.id])}</div></div>`;
 }
@@ -246,16 +251,17 @@ function swipeScreen() {
   if (!d || st.loading) return `<div class="chips">${chips}</div><div class="spin" role="status" aria-label="Loading"></div>`;
   const full = d.mg && d.mg.size >= d.mg.target_size;
   let stack;
-  if (full) stack = `<div class="empty" style="height:100%;display:grid;place-content:center"><b>Your group is complete 🎉</b>Everyone's in for ${esc(c.name)}.<div class="acts" style="justify-content:center"><button class="btn" data-a="tab" data-x="groups">Message your group</button></div></div>`;
+  if (full) stack = `<div class="empty" style="height:100%;display:grid;place-content:center"><b>Your group is complete</b>Everyone's in for ${esc(c.name)}.<div class="acts" style="justify-content:center"><button class="btn" data-a="tab" data-x="groups">Message your group</button></div></div>`;
   else if (!st.deck.length) stack = `<div class="empty" style="height:100%;display:grid;place-content:center;gap:6px"><b>That's everyone for now</b>New people join all the time. Check back later, or share the app with your class.${d.seen.size ? `<div class="acts" style="justify-content:center"><button class="btn ghost" data-a="again">See the ones I skipped</button></div>` : ""}</div>`;
   else stack = (st.deck[1] ? swCard(st.deck[1], 1) : "") + swCard(st.deck[0]);
   const off = full || !st.deck.length, canUndo = st.lastPass && st.lastPass.cid === st.course;
   return `<div class="disc"><div class="chips">${chips}</div>${statusCard(c)}${dueLine(c)}
     <div class="deck">${stack}</div>
-    <div class="ctl"><button class="rb s" data-a="undo" aria-label="Undo last skip" ${canUndo ? "" : "disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="#e0a100" stroke-width="2.4" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-      <button class="rb" data-a="sw" data-x="-1" aria-label="Skip" ${off ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="#d93d1b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <button class="rb" data-a="sw" data-x="1" aria-label="Team up" ${off ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="#11865a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>
-      <button class="rb s" data-a="info" data-x="${off ? "" : st.deck[0].kind + ":" + st.deck[0].id}" aria-label="See full profile" ${off ? "disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="#1c6fd6" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div></div>`;
+    <div class="ctl"><button class="rb s" data-a="undo" aria-label="Undo last skip" ${canUndo ? "" : "disabled"}>${icon("undo")}</button>
+      <button class="rb no" data-a="sw" data-x="-1" aria-label="Skip" ${off ? "disabled" : ""}>${icon("x")}</button>
+      <button class="rb yes" data-a="sw" data-x="1" aria-label="Interested" ${off ? "disabled" : ""}>${icon("check")}</button>
+      <button class="rb s" data-a="info" data-x="${off ? "" : st.deck[0].kind + ":" + st.deck[0].id}" aria-label="See full profile" ${off ? "disabled" : ""}>${icon("info")}</button></div>
+    <p class="keys"><kbd>←</kbd> skip &nbsp; <kbd>→</kbd> interested</p</div></div>`;
 }
 
 function requestsScreen() {
@@ -263,17 +269,17 @@ function requestsScreen() {
   const { incoming, outgoing, P } = st.inbox;
   const cname = c => esc((course(c) || {}).name || "");
   const who = i => {
-    if (i.type === "invite") { const g = i.group; return `<div class="av round" style="background:${gbg(g.id)}">${portrait(g.members[0])}</div><div class="nm grow">${esc(g.name || "A group")}<small>Invites you to join · ${cname(i.c)} · ${g.size}/${g.target_size}</small></div>`; }
+    if (i.type === "invite") { const g = i.group; return `${crew(g)}<div class="nm grow">${esc(g.name || "A group")}<small>Invites you to join · ${cname(i.c)} · ${g.size}/${g.target_size}</small></div>`; }
     const p = P[i.from];
     return `<div class="av">${portrait(p)}</div><div class="nm grow">${esc(p.name)}<small>${i.type === "join" ? "Wants to join your group" : "Wants to team up"} · ${cname(i.c)}</small></div>`;
   };
   const inc = incoming.map((i, n) => `<div class="card"><div class="row">${who(i)}</div>
-    ${i.type === "invite" ? (i.group.want.length ? `<div class="want" style="margin-top:10px">Looking for: ${esc(i.group.want.join(", "))}</div>` : "") : `<div style="margin-top:10px">${gradesRow(P[i.from])}</div>`}
-    <div class="acts"><button class="btn" data-a="acc" data-x="${n}">${i.type === "invite" ? "Join group" : "Team up"}</button><button class="btn ghost" data-a="dec" data-x="${n}">No thanks</button><button class="btn ghost" data-a="info" data-x="${i.type === "invite" ? "group:" + i.group.id : "user:" + i.from}" data-c="${i.c}">Profile</button></div></div>`).join("");
-  const out = outgoing.map(o => `<div class="card row">${o.group ? `<div class="av round" style="background:${gbg(o.group.id)}">${portrait(o.group.members[0])}</div><div class="nm grow">${esc(o.group.name || "A group")}<small>${cname(o.c)}</small></div>` : `<div class="av">${portrait(P[o.user])}</div><div class="nm grow">${esc(P[o.user].name)}<small>${cname(o.c)}</small></div>`}<span class="hint">Waiting…</span></div>`).join("");
+    ${i.type === "invite" ? (i.group.want.length ? `<div class="want" style="margin-top:10px">Looking for <b>${esc(i.group.want.join(", "))}</b></div>` : "") : `<div style="margin-top:10px">${gradesRow(P[i.from])}</div>`}
+    <div class="acts"><button class="btn" data-a="acc" data-x="${n}">${i.type === "invite" ? "Join group" : "Accept"}</button><button class="btn ghost" data-a="dec" data-x="${n}">Decline</button><button class="btn ghost" data-a="info" data-x="${i.type === "invite" ? "group:" + i.group.id : "user:" + i.from}" data-c="${i.c}">Profile</button></div></div>`).join("");
+  const out = outgoing.map(o => `<div class="card row">${o.group ? `${crew(o.group)}<div class="nm grow">${esc(o.group.name || "A group")}<small>${cname(o.c)}</small></div>` : `<div class="av">${portrait(P[o.user])}</div><div class="nm grow">${esc(P[o.user].name)}<small>${cname(o.c)}</small></div>`}<span class="hint">Waiting…</span></div>`).join("");
   return `<h1>Requests</h1>
-    <h2>They want you</h2>${inc || '<div class="empty">Nothing new yet. Keep swiping!</div>'}
-    <h2>Waiting for an answer</h2>${out || '<div class="empty">Nobody you\'re waiting on.</div>'}`;
+    <h2>Incoming</h2>${inc || '<div class="empty">No incoming requests.</div>'}
+    <h2>Sent</h2>${out || '<div class="empty">Nobody you\'re waiting on.</div>'}`;
 }
 
 function groupsScreen() {
@@ -282,27 +288,27 @@ function groupsScreen() {
   const me = uidMe();
   return `<h1>Your groups</h1>` + st.groups.map(g => {
     const c = course(g.course_id) || { name: "" }, need = g.target_size - g.size;
-    const mem = g.members.map(m => `<div class="mem"><div class="av round">${portrait(m)}</div><div class="nm grow">${esc(m.id === me ? m.name + " (you)" : m.name)}${m.id === g.captain_id ? '<span class="tag">CAPTAIN</span>' : ""}<small>${esc([m.degree, m.year].filter(Boolean).join(" · "))}</small></div>
-      ${m.id === me ? "" : `<button class="endo-btn ${st.myEnd.has(m.id + ":" + g.course_id) ? "on" : ""}" data-a="endorse" data-x="${m.id}" data-c="${g.course_id}" aria-label="Would work with ${esc(first(m.name))} again">👍</button>${waBtn(g.PH[m.id], waMsgGroup(m, c))}`}</div>`).join("");
-    const off = g.offline_count ? `<div class="mem"><div class="av round">${face(S.FRIEND)}</div><div class="nm grow">${plural(g.offline_count, "friend")} not on the app<small>Counted in the group size</small></div></div>` : "";
-    return `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">${esc(c.name)}</h2><span class="hint">${esc(g.name || "")}${g.name ? " · " : ""}${g.size}/${g.target_size} people${need > 0 ? " · needs " + need + " more" : " · complete"}</span></div><button class="btn ghost sm" data-a="team" data-c="${g.course_id}">Edit</button></div>
+    const mem = g.members.map(m => `<div class="mem"><div class="av">${portrait(m)}</div><div class="nm grow">${esc(m.id === me ? m.name + " (you)" : m.name)}${m.id === g.captain_id ? '<span class="tag">Captain</span>' : ""}<small>${esc([m.degree, m.year].filter(Boolean).join(" · "))}</small></div>
+      ${m.id === me ? "" : `<button class="endo-btn ${st.myEnd.has(m.id + ":" + g.course_id) ? "on" : ""}" data-a="endorse" data-x="${m.id}" data-c="${g.course_id}" aria-label="Would work with ${esc(first(m.name))} again">${icon("thumb")}</button>${waBtn(g.PH[m.id], waMsgGroup(m, c))}`}</div>`).join("");
+    const off = g.offline_count ? `<div class="mem"><div class="av">${S.friendAv}</div><div class="nm grow">${plural(g.offline_count, "friend")} not on the app<small>Counted in the group size</small></div></div>` : "";
+    return `<div class="card"><div class="row"><div class="grow"><h3 style="font-size:16px">${esc(c.name)}</h3><span class="hint">${esc(g.name || "")}${g.name ? " · " : ""}${g.size}/${g.target_size} people${need > 0 ? " · needs " + need + " more" : " · complete"}</span></div><button class="btn ghost sm" data-a="team" data-c="${g.course_id}">Edit</button></div>
       ${dueLine(c)}
-      ${g.whatsapp_link ? `<div class="acts"><a class="btn wa full" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">Open the group's WhatsApp chat</a></div>` : ""}
+      ${g.whatsapp_link ? `<div class="acts"><a class="btn wa full" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">${icon("wa", "wa")}Open group chat on WhatsApp</a></div>` : ""}
       <div style="margin-top:8px">${mem}${off}</div>
-      <p class="hint" style="margin:8px 0 0">👍 = "I'd work with them again". It shows on their profile.</p>
+      <p class="hint" style="margin:8px 0 0">Use ${"the thumbs-up"} to mark teammates you'd work with again. It shows on their profile.</p>
       ${need > 0 ? `<div class="acts"><button class="btn ghost full" data-a="find" data-c="${g.course_id}">Find ${need} more</button></div>` : ""}</div>`;
   }).join("");
 }
 
 function meScreen() {
   const m = st.me;
-  return `<div class="me-pic" style="margin-top:8px"><div class="av">${portrait(m)}</div><div class="grow"><h1 style="margin:0">${esc(m.name)}</h1><span class="hint">${esc([m.degree, m.year].filter(Boolean).join(" · "))}</span></div></div>
+  return `<div class="me-pic" style="margin-top:8px"><span class="av xl">${portrait(m)}</span><div class="grow"><h1 style="margin:0">${esc(m.name)}</h1><span class="hint">${esc([m.degree, m.year].filter(Boolean).join(" · "))}</span></div></div>
     ${m.bio ? `<p class="bio" style="margin-top:14px">${esc(m.bio)}</p>` : ""}
     <h2>Grades</h2>${gradesRow(m)}${m.show_grades === false ? `<p class="hint">Hidden from your card. Only you see them.</p>` : ""}
     <h2>Good at</h2><p style="margin:0">${esc((m.good || []).join(", ") || "Nothing added yet")}</p>
     <h2>How I work</h2><dl class="kv"><dt>Goal</dt><dd>${S.GOALS[m.goal][0]}</dd><dt>Pace</dt><dd>${S.PACE[m.pace][0]}</dd><dt>Meet</dt><dd>${S.MEET[m.meet]}</dd><dt>WhatsApp</dt><dd>${esc(st.phone)} <span class="hint">(only your group sees it)</span></dd></dl>
     <h2>When I'm free</h2>${availGrid(m.availability)}
-    <div class="acts" style="margin-top:22px"><button class="btn" data-a="edit">Edit profile</button><button class="btn ghost" data-a="courses">My courses</button>${m.is_admin ? `<button class="btn dark" data-a="tab" data-x="admin">Admin</button>` : ""}</div>
+    <div class="acts" style="margin-top:22px"><button class="btn" data-a="edit">Edit profile</button><button class="btn ghost" data-a="courses">My courses</button>${m.is_admin ? `<button class="btn ghost" data-a="tab" data-x="admin">Admin</button>` : ""}</div>
     ${st.blocked.length ? `<div class="acts"><button class="btn ghost sm" data-a="blocked">Blocked people (${st.blocked.length})</button></div>` : ""}
     <div class="acts" style="margin-top:28px"><button class="btn ghost" data-a="signout">Sign out</button><button class="btn danger" data-a="delete">Delete my account</button></div>
     <p class="note">${api.demo ? "Demo mode: the other students are made up and everything stays on this device." : "Signed in as " + esc(st.user.email)}</p>`;
@@ -346,18 +352,17 @@ function beginSetup(firstTime) {
 function setupScreen() {
   const d = st.d, s = st.step;
   let body = "";
-  if (s === 0) body = `<div class="me-pic"><div class="av">${d.photo_url ? `<img class="photo" src="${esc(d.photo_url)}" alt="">` : face(d.avatar)}</div>
-      <div class="grow" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
-        <label class="btn ghost sm filebtn">${d.photo_url ? "Change photo" : "Upload a photo"}<input type="file" accept="image/*" id="photo-in" aria-label="Upload a photo"></label>
-        ${d.photo_url ? `<button class="btn ghost sm" data-a="photo-remove">Use a drawing instead</button>` : `<button class="btn ghost sm" data-a="shuffle">🎲 New look</button>`}</div></div>
-      ${d.photo_url ? "" : `<div class="skins" role="group" aria-label="Skin tone">${S.SKIN.map(c => `<button style="background:${c}" class="${d.avatar.skin === c ? "on" : ""}" data-a="skin" data-x="${c}" aria-label="Skin tone"></button>`).join("")}</div>`}
-      <p class="hint">A photo is optional. Classmates see your drawing until you add one.</p>
+  if (s === 0) body = `<div class="me-pic"><span class="av xl">${d.photo_url ? `<img class="photo" src="${esc(d.photo_url)}" alt="">` : S.mono(d.name || "?", uidMe())}</span>
+      <div class="grow" style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="btn ghost sm filebtn">${d.photo_url ? "Change photo" : "Upload photo"}<input type="file" accept="image/*" id="photo-in" aria-label="Upload a photo"></label>
+        ${d.photo_url ? `<button class="btn ghost sm" data-a="photo-remove">Remove</button>` : ""}</div></div>
+      <p class="hint">Optional. Without a photo, classmates see your initials.</p>
       <label class="f" for="f-name">Full name</label><input id="f-name" type="text" data-f="name" value="${esc(d.name)}" autocomplete="name" maxlength="40">
       <label class="f" for="f-degree">Degree</label><input id="f-degree" type="text" data-f="degree" value="${esc(d.degree)}" placeholder="e.g. Economics" maxlength="50">
       <label class="f" for="f-year">Year</label><select id="f-year" data-f="year">${S.YEARS.map(y => `<option ${y === d.year ? "selected" : ""}>${y}</option>`).join("")}</select>`;
   if (s === 1) body = `<p class="sub">When you match with someone, they get a button that opens WhatsApp with a message ready to send.</p>
       <label class="f" for="f-phone">WhatsApp number, with country code</label><input id="f-phone" type="tel" data-f="phone" value="${esc(d.phone)}" placeholder="+351 912 345 678" autocomplete="tel">
-      <p class="hint">🔒 Only people in a group with you can see it. Never shown on your card.</p>`;
+      <p class="hint">Only people in a group with you can see it. Never shown on your card.</p>`;
   if (s === 2) body = `<p class="sub">Be honest. You get matched with people who want the same thing.</p>` + S.GOALS.map((g, i) => `<button class="opt ${d.goal === i ? "on" : ""}" data-a="set" data-k="goal" data-x="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("");
   if (s === 3) body = S.PACE.map((g, i) => `<button class="opt ${d.pace === i ? "on" : ""}" data-a="set" data-k="pace" data-x="${i}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join("") +
       `<label class="f">Meetings</label><div class="chips">${S.MEET.map((g, i) => `<button class="chip ${d.meet === i ? "on" : ""}" data-a="set" data-k="meet" data-x="${i}">${g}</button>`).join("")}</div>
@@ -472,11 +477,11 @@ async function infoSheet(ref, cidOverride) {
   }
   if (kind === "group") {
     const gp = S.groupProfile(g, g.members), sc = S.score(st.me, gp);
-    return sheet(`<div class="bigpic">${crew(g)}</div>
-      <div class="nmrow" style="margin-top:14px"><h3>${esc(g.name || "Group")}<small>${esc((course(g.course_id) || {}).name || "")} · ${g.size} of ${g.target_size} · needs ${g.target_size - g.size} more</small></h3><div class="score">${sc.score}%<small>fit</small></div></div>
-      ${g.bio ? `<p class="bio" style="margin:12px 0">${esc(g.bio)}</p>` : ""}${g.want.length ? `<div class="want" style="display:inline-block;margin:6px 0">Looking for: ${esc(g.want.join(", "))}</div>` : ""}
+    return sheet(`<div class="bigpic">${crew(g, 1)}</div>
+      <div class="nmrow" style="margin-top:14px"><h3>${esc(g.name || "Group")}<small>${esc((course(g.course_id) || {}).name || "")} · ${g.size} of ${g.target_size} · needs ${g.target_size - g.size} more</small></h3><div class="score">${sc.score}%<small>match</small></div></div>
+      ${g.bio ? `<p class="bio" style="margin:12px 0">${esc(g.bio)}</p>` : ""}${g.want.length ? `<div class="want" style="display:inline-block;margin:6px 0">Looking for <b>${esc(g.want.join(", "))}</b></div>` : ""}
       <div class="why" style="margin-top:8px">${sc.why.map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join("")}</div>
-      <h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av round">${portrait(m)}</div><div class="nm grow">${esc(m.name)}<small>${esc([m.degree, m.year].filter(Boolean).join(" · "))}</small></div></div>`).join("")}
+      <h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av">${portrait(m)}</div><div class="nm grow">${esc(m.name)}<small>${esc([m.degree, m.year].filter(Boolean).join(" · "))}</small></div></div>`).join("")}
       ${g.members.map(m => `<div style="margin:6px 0">${esc(first(m.name))}: ${gradesRow(m)}</div>`).join("")}
       <h2>Free time</h2><p class="hint" style="margin-top:-4px">Green: you're all free.</p>${availGrid(st.me.availability, gp.availability)}
       <div class="acts"><button class="btn ghost full" data-a="close">Close</button></div>`);
@@ -484,7 +489,7 @@ async function infoSheet(ref, cidOverride) {
   if (!p) return;
   const sc = S.score(st.me, p, st.cd && st.cd.mg ? st.cd.mg.want : null), n = st.cd && st.cd.endN[p.id];
   sheet(`<div class="bigpic">${portrait(p, { crop: 1 })}</div>
-    <div class="nmrow" style="margin-top:14px"><h3>${esc(p.name)}<small>${esc([p.degree, p.year].filter(Boolean).join(" · "))}</small></h3><div class="score">${sc.score}%<small>fit</small></div></div>
+    <div class="nmrow" style="margin-top:14px"><h3>${esc(p.name)}<small>${esc([p.degree, p.year].filter(Boolean).join(" · "))}</small></h3><div class="score">${sc.score}%<small>match</small></div></div>
     ${p.bio ? `<p class="bio" style="margin:12px 0">${esc(p.bio)}</p>` : ""}${endoLine(n)}
     <h2>Grades</h2>${gradesRow(p)}
     <h2>Good at</h2><p style="margin:0">${esc((p.good || []).join(", ") || "—")}</p>
@@ -513,30 +518,40 @@ async function celebrate(r, it, cid) {
   const g = gg[0] || {}, PH = Object.fromEntries(phones.map(x => [x.user_id, x.phone]));
   const newbie = it && it.kind === "user" ? ps.find(p => p.id === it.id) : null;
   const joined = it && it.kind === "group" || (!it && ps.length > 1 && !newbie);
-  const title = joined ? "You're in!" : "It's a team-up!";
-  const msg = joined ? `${g.name || "The group"} said yes. Welcome to the ${c.name} group.` : r.new_group ? `You and ${first(newbie.name)} are now a group for ${c.name}.` : `${first(newbie.name)} is joining your ${c.name} group.`;
+  const title = joined ? "You joined " + (g.name || "the group") : "It's a match";
+  const msg = joined ? `${g.name || "The group"} accepted you for ${c.name}.` : r.new_group ? `You and ${first(newbie.name)} are now a group for ${c.name}.` : `${first(newbie.name)} is joining your ${c.name} group.`;
   const show = (newbie ? [newbie] : ps).slice(0, 3);
-  const wa = newbie ? (PH[newbie.id] ? `<a class="btn light" href="${esc(S.waLink(PH[newbie.id], r.new_group ? waMsgMatch(newbie, c) : waMsgGroup(newbie, c)))}" target="_blank" rel="noopener">Message ${esc(first(newbie.name))} on WhatsApp</a>` : "")
-    : g.whatsapp_link ? `<a class="btn light" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">Join the group's WhatsApp chat</a>` : "";
-  layer.innerHTML = `<div class="match" role="dialog" aria-modal="true"><h1>${title}</h1><p>${esc(msg)}</p>
-    <div class="pair"><div>${portrait(st.me)}</div>${show.map(p => `<div>${portrait(p)}</div>`).join("")}</div>
-    ${wa}<button class="btn ${wa ? "ghost" : "light"}" data-a="tab" data-x="groups">See your group</button><button class="btn ghost" data-a="close-match">Keep swiping</button></div>`;
+  const wa = newbie ? (PH[newbie.id] ? `<a class="btn" href="${esc(S.waLink(PH[newbie.id], r.new_group ? waMsgMatch(newbie, c) : waMsgGroup(newbie, c)))}" target="_blank" rel="noopener">${icon("wa", "wa")}Message ${esc(first(newbie.name))} on WhatsApp</a>` : "")
+    : g.whatsapp_link ? `<a class="btn" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">${icon("wa", "wa")}Join the group chat</a>` : "";
+  layer.innerHTML = `<div class="match" role="dialog" aria-modal="true"><div>
+    <div class="stack lg" style="justify-content:center">${[st.me, ...show].map(p => `<span class="av">${portrait(p)}</span>`).join("")}</div>
+    <h1>${esc(title)}</h1><p>${esc(msg)}</p>
+    ${wa}<button class="btn ${wa ? "ghost" : ""}" data-a="tab" data-x="groups">Open group</button><button class="btn ghost" data-a="close-match">Keep browsing</button></div></div>`;
 }
 
 /* ---------- render ---------- */
-const NAV = [["swipe", "Swipe", '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 16h6"/>'], ["requests", "Requests", '<path d="M4 6h16v10H8l-4 4z"/>'], ["groups", "Groups", '<circle cx="9" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="2.8"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M15 14.6c2.6 0 4.7 1.7 5.5 5.4"/>'], ["me", "Me", '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+const NAV = [["swipe", "Discover", "layers"], ["requests", "Requests", "inbox"], ["groups", "Groups", "users"], ["me", "Profile", "user"]];
+const LOGO = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="12" r="6.2" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="12" r="6.2" fill="currentColor"/></svg>`;
 function renderNav() {
-  const n = $("nav.tabs"); if (!n) return;
-  n.innerHTML = NAV.map(([k, l, ic]) => `<button class="${st.tab === k || (k === "me" && st.tab === "admin") ? "on" : ""}" data-a="tab" data-x="${k}" aria-label="${l}${k === "requests" && st.badge ? ", " + st.badge + " new" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ic}</svg>${l}${k === "requests" && st.badge ? `<span class="dot">${st.badge}</span>` : ""}</button>`).join("");
+  const badge = k => k === "requests" && st.badge;
+  const tabs = $("nav.tabs");
+  if (tabs) tabs.innerHTML = NAV.map(([k, l, ic]) => `<button class="${st.tab === k || (k === "me" && st.tab === "admin") ? "on" : ""}" data-a="tab" data-x="${k}" aria-label="${l}${badge(k) ? ", " + st.badge + " new" : ""}">${icon(ic)}${l}${badge(k) ? `<span class="dot">${st.badge}</span>` : ""}</button>`).join("");
+  const side = $("#sidenav");
+  if (side) side.innerHTML = NAV.map(([k, l, ic]) => `<button class="${st.tab === k ? "on" : ""}" data-a="tab" data-x="${k}">${icon(ic)}${l}${badge(k) ? `<span class="count">${st.badge}</span>` : ""}</button>`).join("")
+    + (st.me && st.me.is_admin ? `<button class="${st.tab === "admin" ? "on" : ""}" data-a="tab" data-x="admin">${icon("shield")}Admin</button>` : "")
+    + (myCourseIds().length ? `<div class="sep">Your courses</div>` + myCourseIds().map(id => `<button data-a="course" data-x="${id}" style="${st.tab === "swipe" && st.course === id ? "color:var(--ink)" : ""}">${icon("target")}${esc(course(id).name)}</button>`).join("") + `<button data-a="courses" style="color:var(--mute)">${icon("layers")}Add course</button>` : "");
 }
 function render() {
-  const signedIn = !!st.user && st.me;
+  const signedIn = !!st.user && !!st.me;
   let body;
   if (!st.user) body = welcome();
   else if (!st.me) body = `<div class="spin"></div>`;
   else body = { swipe: swipeScreen, requests: requestsScreen, groups: groupsScreen, me: meScreen, admin: adminScreen, setup: setupScreen }[st.tab]();
-  root.innerHTML = `<div class="app"><header class="top"><div class="logo"><i>G</i>${esc(CFG.APP_NAME || "GroupMatch")}</div>${api.demo ? `<button class="demo" data-a="demo">Demo</button>` : ""}</header>
-    <main id="view">${body}</main>${signedIn && st.tab !== "setup" ? `<nav class="tabs"></nav>` : ""}</div>`;
+  const inApp = signedIn && st.tab !== "setup", name = esc(CFG.APP_NAME || "GroupMatch");
+  root.innerHTML = `<div class="shell ${inApp ? "in" : ""}">
+    ${inApp ? `<aside class="side"><div class="logo">${LOGO}${name}</div><div id="sidenav"></div><div class="foot-note">${api.demo ? `<button class="demo" data-a="demo">Demo mode</button>` : esc(st.user.email)}</div></aside>` : ""}
+    <div class="mainwrap"><header class="top"><div class="logo">${LOGO}${name}</div>${api.demo ? `<button class="demo" data-a="demo">Demo</button>` : ""}</header>
+    <main id="view" class="${st.user ? "" : "wide"}">${body}</main></div></div>${inApp ? `<nav class="tabs"></nav>` : ""}`;
   renderNav();
 }
 
@@ -554,7 +569,7 @@ async function doSwipe(dir) {
     st.deck = st.deck.filter(x => x !== it);
     if (dir < 0) st.lastPass = { cid, kind: it.kind, id: it.id };
     if (r && r.matched) { await celebrate(r, it, cid); await loadCourse(); }
-    else if (dir > 0) toast(r && r.reason === "full" ? "That group just filled up" : it.kind === "group" ? "Request sent. You'll see it in Groups if they say yes" : st.cd.mg ? "Invite sent to " + first(it.p.name) : "Sent! If " + first(it.p.name) + " swipes right too, you're a group");
+    else if (dir > 0) toast(r && r.reason === "full" ? "That group just filled up" : it.kind === "group" ? "Request sent to " + (it.g.name || "the group") : st.cd.mg ? "Invite sent to " + first(it.p.name) : "Request sent. If " + first(it.p.name) + " is interested too, you're matched");
   } catch (e) { toast(e.message); }
   swiping = false;
   render();

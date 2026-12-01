@@ -2,7 +2,7 @@
    It follows the same rules as supabase/schema.sql so the app behaves the same way. */
 window.GM = window.GM || {};
 GM.demoBackend = function () {
-  const S = GM.shared, KEY = "gm-demo-db-v1", SKEY = "gm-demo-session";
+  const S = GM.shared, KEY = "gm-demo-db-v2", SKEY = "gm-demo-session";
   const ME = "me";
   const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const now = () => new Date().toISOString();
@@ -19,19 +19,19 @@ GM.demoBackend = function () {
     });
     const A = (skin, hc, st, bg, sh, gl = 0) => ({ skin, hc, st, bg, sh, gl });
     const profiles = [
-      P("u1", "Maria Santos", "Economics", 3, 0, 2, ["Excel", "Organizing", "Statistics"], "Mon-0 Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0", 3.8, [["Calculus", "A"], ["Statistics", "A-"]], "I make a shared doc on day one and colour-code it. Sorry in advance 😅", A("#c68a62", "#2b1a12", "long", "#ffd166", "#ef476f")),
-      P("u2", "Tom Becker", "Management", 1, 2, 1, ["Presenting"], "Tue-2 Wed-2 Thu-2 Weekend-1 Weekend-2", 2.9, [["Marketing", "B+"]], "work weekends at a café so evenings/online pls. I'll happily do the talking in presentations", A("#f1c7a5", "#c98a3d", "short", "#9bd3f0", "#2f6f4f")),
-      P("u3", "Aisha Khan", "Computer Science", 3, 1, 0, ["Coding", "Research"], "Mon-1 Tue-0 Tue-1 Wed-1 Thu-0 Thu-1", 3.9, [["Programming", "A"], ["Linear Algebra", "A"]], "I'll do the code, you do the slides? deal", A("#8d5a3b", "#141414", "bun", "#c3b6f4", "#1c2340", 1), { verified: true }),
-      P("u4", "Lucas Moreau", "Economics", 2, 1, 2, ["Writing", "Editing", "Research"], "Mon-1 Tue-1 Wed-1 Fri-1 Fri-2", 3.4, [["Academic Writing", "A-"], ["Microeconomics", "B+"]], "give me messy notes, I'll give you back a clean report. I also bring snacks", A("#f3d2b8", "#6b3e26", "curly", "#ffb4a2", "#3a86ff")),
-      P("u5", "Sofia Rossi", "Marketing", 2, 0, 0, ["Slides & design", "Presenting"], "Mon-0 Tue-0 Wed-0 Thu-0 Fri-0", 3.3, [["Design Basics", "A"], ["Marketing", "A-"]], "if the slides are ugly I will fix them. presenting doesn't scare me", A("#e8b896", "#1f1410", "long", "#b8e0c8", "#ff7f50")),
-      P("u6", "Daniel Okafor", "Computer Science", 2, 1, 2, ["Coding", "Excel", "Statistics"], "Mon-1 Wed-1 Thu-1 Thu-2 Weekend-1", 3.5, [["Programming", "A"], ["Calculus", "B+"]], "python + spreadsheets. just tell me the deadline and I'm there", A("#5c3a24", "#141414", "buzz", "#ffe08a", "#e63946")),
-      P("u7", "Emma Lindqvist", "Management", 0, 2, 1, ["Writing"], "Weekend-0 Weekend-1 Fri-2", null, [], "busy semester tbh. looking for a chill group that still gets it done", A("#f6dcc8", "#e9c46a", "long", "#cdb4db", "#264653")),
-      P("u8", "Ravi Patel", "Economics", 3, 0, 0, ["Statistics", "Research", "Writing"], "Mon-0 Mon-1 Tue-1 Wed-0 Thu-1 Fri-1", 3.9, [["Statistics", "A"], ["Microeconomics", "A"]], "aiming high this year. I plan everything in week one, you've been warned", A("#a86b45", "#1a1a1a", "short", "#a0e7e5", "#6a4c93", 1), { verified: true }),
-      P("u9", "Chloé Martin", "Computer Science", 1, 1, 1, ["Coding", "Slides & design"], "Tue-2 Wed-2 Thu-2 Mon-2", 3.1, [["Web Development", "A-"]], "front-end and UI person. calls > meetings", A("#f3d2b8", "#8c2f39", "bun", "#ffd6e0", "#2a9d8f")),
-      P("u10", "Jonas Weber", "Management", 2, 2, 2, ["Presenting", "Organizing"], "Tue-1 Wed-1 Thu-1 Fri-1", 3.2, [["Public Speaking", "A"], ["Management", "B+"]], "I'll keep everyone on track (bit of a late starter myself lol)", A("#eac4a4", "#4a3020", "curly", "#bde0fe", "#fb8500")),
-      P("u99", "EssayHelp Pro", "Business", 1, 1, 1, ["Writing"], "Mon-0 Tue-0 Wed-0", null, [], "Need essays written fast?? DM me, good prices 💸💸", A("#e0ac85", "#141414", "short", "#e7e3dc", "#141414")),
+      P("u1", "Maria Santos", "Economics", 3, 0, 2, ["Excel", "Organizing", "Statistics"], "Mon-0 Mon-1 Tue-1 Wed-0 Wed-1 Thu-1 Fri-0", 3.8, [["Calculus", "A"], ["Statistics", "A-"]], "I set up a shared doc and a timeline in week one, and I keep us to it.", A("#c68a62", "#2b1a12", "long", "#ffd166", "#ef476f")),
+      P("u2", "Tom Becker", "Management", 1, 2, 1, ["Presenting"], "Tue-2 Wed-2 Thu-2 Weekend-1 Weekend-2", 2.9, [["Marketing", "B+"]], "I work weekends, so evenings and online calls suit me best. Happy to lead the presentation.", A("#f1c7a5", "#c98a3d", "short", "#9bd3f0", "#2f6f4f")),
+      P("u3", "Aisha Khan", "Computer Science", 3, 1, 0, ["Coding", "Research"], "Mon-1 Tue-0 Tue-1 Wed-1 Thu-0 Thu-1", 3.9, [["Programming", "A"], ["Linear Algebra", "A"]], "Comfortable owning the technical parts. Looking for someone strong on slides and writing.", A("#8d5a3b", "#141414", "bun", "#c3b6f4", "#1c2340", 1), { verified: true }),
+      P("u4", "Lucas Moreau", "Economics", 2, 1, 2, ["Writing", "Editing", "Research"], "Mon-1 Tue-1 Wed-1 Fri-1 Fri-2", 3.4, [["Academic Writing", "A-"], ["Microeconomics", "B+"]], "I turn rough notes into a clean, well-structured report. Happy to own the final edit.", A("#f3d2b8", "#6b3e26", "curly", "#ffb4a2", "#3a86ff")),
+      P("u5", "Sofia Rossi", "Marketing", 2, 0, 0, ["Slides & design", "Presenting"], "Mon-0 Tue-0 Wed-0 Thu-0 Fri-0", 3.3, [["Design Basics", "A"], ["Marketing", "A-"]], "I design clear slides and enjoy presenting.", A("#e8b896", "#1f1410", "long", "#b8e0c8", "#ff7f50")),
+      P("u6", "Daniel Okafor", "Computer Science", 2, 1, 2, ["Coding", "Excel", "Statistics"], "Mon-1 Wed-1 Thu-1 Thu-2 Weekend-1", 3.5, [["Programming", "A"], ["Calculus", "B+"]], "Python and spreadsheets. Reliable with deadlines.", A("#5c3a24", "#141414", "buzz", "#ffe08a", "#e63946")),
+      P("u7", "Emma Lindqvist", "Management", 0, 2, 1, ["Writing"], "Weekend-0 Weekend-1 Fri-2", null, [], "Busy semester with a part-time job. Looking for an efficient group with clear tasks.", A("#f6dcc8", "#e9c46a", "long", "#cdb4db", "#264653")),
+      P("u8", "Ravi Patel", "Economics", 3, 0, 0, ["Statistics", "Research", "Writing"], "Mon-0 Mon-1 Tue-1 Wed-0 Thu-1 Fri-1", 3.9, [["Statistics", "A"], ["Microeconomics", "A"]], "Aiming for top marks this year. I like a plan in week one and regular check-ins.", A("#a86b45", "#1a1a1a", "short", "#a0e7e5", "#6a4c93", 1), { verified: true }),
+      P("u9", "Chloé Martin", "Computer Science", 1, 1, 1, ["Coding", "Slides & design"], "Tue-2 Wed-2 Thu-2 Mon-2", 3.1, [["Web Development", "A-"]], "Front-end and UI. I prefer online calls to in-person meetings.", A("#f3d2b8", "#8c2f39", "bun", "#ffd6e0", "#2a9d8f")),
+      P("u10", "Jonas Weber", "Management", 2, 2, 2, ["Presenting", "Organizing"], "Tue-1 Wed-1 Thu-1 Fri-1", 3.2, [["Public Speaking", "A"], ["Management", "B+"]], "Good at keeping a group organised and on track.", A("#eac4a4", "#4a3020", "curly", "#bde0fe", "#fb8500")),
+      P("u99", "EssayHelp Pro", "Business", 1, 1, 1, ["Writing"], "Mon-0 Tue-0 Wed-0", null, [], "Need essays written fast? Message me, good prices.", A("#e0ac85", "#141414", "short", "#e7e3dc", "#141414")),
       // members of existing groups
-      P("m1", "Inês Costa", "Mathematics", 3, 0, 2, ["Statistics", "Excel"], "Mon-1 Tue-1 Wed-1 Thu-0 Thu-1", 3.8, [["Statistics", "A"]], "numbers person", A("#e0ac85", "#2b1a12", "long", "#ffd166", "#118ab2")),
+      P("m1", "Inês Costa", "Mathematics", 3, 0, 2, ["Statistics", "Excel"], "Mon-1 Tue-1 Wed-1 Thu-0 Thu-1", 3.8, [["Statistics", "A"]], "Statistics and data analysis.", A("#e0ac85", "#2b1a12", "long", "#ffd166", "#118ab2")),
       P("m2", "Marco Bianchi", "Mathematics", 3, 0, 2, ["Statistics", "Coding"], "Mon-1 Tue-1 Wed-1 Thu-1", 3.6, [], "", A("#c99470", "#1a1a1a", "short", "#ffd166", "#073b4c", 1)),
       P("m3", "Jake Wilson", "Management", 1, 2, 1, ["Presenting"], "Tue-2 Wed-2 Thu-2 Weekend-1", 2.8, [], "", A("#f1c7a5", "#c98a3d", "buzz", "#cdb4db", "#e76f51")),
       P("m4", "Priya Sharma", "Economics", 1, 2, 1, ["Coding"], "Tue-2 Wed-2 Thu-2", 3.2, [], "", A("#9c6644", "#141414", "long", "#cdb4db", "#2a9d8f")),
@@ -63,10 +63,10 @@ GM.demoBackend = function () {
       G("g3", "c-prog", "Team Semicolon", "m6", ["Slides & design", "Writing"], ["m6", "m7"]),
       G("g4", "c-mkt", "Green Thread", "m8", ["Writing"], ["m8", "m9", "m10"])
     ];
-    gs[0].g.bio = "we're both numbers people. need someone who can write the report and present it 🙏";
-    gs[1].g.bio = "we always finish… eventually. need one person to keep us on schedule lol";
-    gs[2].g.bio = "two coders who cannot make slides to save our lives. help";
-    gs[3].g.bio = "marketing project on sustainable fashion. we have the ideas, we need a writer";
+    gs[0].g.bio = "Two maths students. We need someone to write the report and present it.";
+    gs[1].g.bio = "Strong on content, weaker on planning. Looking for someone to keep us on schedule.";
+    gs[2].g.bio = "Two developers. We need someone for slides and the written report.";
+    gs[3].g.bio = "Marketing project on sustainable fashion. We have the research, we need a writer.";
     const groups = gs.map(x => x.g);
     const group_members = gs.flatMap(x => x.members.map(u => ({ group_id: x.g.id, user_id: u, course_id: x.g.course_id, joined_at: now() })));
     const contacts = profiles.map((p, i) => ({ user_id: p.id, phone: "+35191000" + String(1000 + i).slice(1) }));

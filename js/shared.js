@@ -46,8 +46,25 @@ function face(a, opt = {}) {
     <path d="M44 58Q50 63 56 58" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
     ${gl ? '<g fill="none" stroke="#1a1a1a" stroke-width="1.6"><circle cx="42" cy="49" r="6.5"/><circle cx="58" cy="49" r="6.5"/><path d="M48.5 49h3"/></g>' : ""}</svg>`;
 }
-/* photo if they uploaded one, otherwise their drawn avatar */
-const portrait = (p, opt = {}) => p && p.photo_url ? `<img class="photo" src="${esc(p.photo_url)}" alt="">` : face(p && p.avatar, opt);
+/* photo if they uploaded one, otherwise initials on a tinted field */
+const hue = s => [...String(s || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
+const mono = (name, seed) => `<div class="mono" style="--h:${hue(seed || name)}"><span>${esc(initials(name))}</span></div>`;
+const friendAv = `<div class="mono friend"><span>+</span></div>`;
+const portrait = p => p && p.photo_url ? `<img class="photo" src="${esc(p.photo_url)}" alt="">` : mono(p && p.name, p && p.id);
+/* line icons */
+const ICON = {
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="M5 12.5 10 17.5 19 7"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  thumb: '<path d="M7 10v10H4V10zM7 10l4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/>',
+  wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1 1.8.8-.3 1.4c-3.3.4-7.6-3.9-7.2-7.2l1.4-.3.8 1.8z"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  layers: '<path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/>', inbox: '<path d="M4 13h4l1.5 3h5L16 13h4"/><path d="M4 13 6.5 5h11L20 13v6H4z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', shield: '<path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const icon = (n, cls = "") => `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- grades ---------- */
 const norm = (a, sc) => a == null || a === "" || isNaN(+a) || !sc ? null : +a / +sc;
@@ -122,5 +139,5 @@ const waLink = (phone, text) => "https://wa.me/" + phoneDigits(phone) + "?text="
 
 const daysLeft = d => d ? Math.ceil((new Date(d + "T23:59:59") - new Date()) / 864e5) : null;
 
-GM.shared = { GOALS, PACE, MEET, DAYS, TIMES, SKILLS, SCALES, YEARS, SKIN, esc, first, lc, uniq, face, portrait, randomAvatar, FRIEND, norm, gradeTxt, groupProfile, score, shrinkImage, phoneDigits, waLink, daysLeft };
+GM.shared = { mono, friendAv, icon, initials, GOALS, PACE, MEET, DAYS, TIMES, SKILLS, SCALES, YEARS, SKIN, esc, first, lc, uniq, face, portrait, randomAvatar, FRIEND, norm, gradeTxt, groupProfile, score, shrinkImage, phoneDigits, waLink, daysLeft };
 })();
