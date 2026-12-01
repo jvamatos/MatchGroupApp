@@ -1,5 +1,5 @@
 -- =====================================================================
--- GroupMatch database setup
+-- Full House database setup
 -- How to use: Supabase dashboard > SQL Editor > New query >
 -- paste this whole file > click "Run". Run it once on a new project.
 -- =====================================================================

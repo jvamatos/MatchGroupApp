@@ -1,4 +1,4 @@
-# Putting GroupMatch online
+# Putting Full House online
 
 Right now the app runs in **demo mode**: the other students are made up and everything stays on your phone.
 To make it real you need two free accounts. It takes about 15–20 minutes. You don't need to write any code.

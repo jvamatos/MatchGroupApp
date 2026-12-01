@@ -1,6 +1,6 @@
 {
-  "name": "GroupMatch",
-  "short_name": "GroupMatch",
+  "name": "Full House",
+  "short_name": "Full House",
   "description": "Find your uni project group.",
   "start_url": "./",
   "display": "standalone",

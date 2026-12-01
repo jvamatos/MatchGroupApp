@@ -1,4 +1,4 @@
-# GroupMatch
+# Full House
 
 Find your uni project group. Students swipe on classmates and on groups that need members, match on goals,
 work style, free time, grades and skills, and then say hi on WhatsApp.

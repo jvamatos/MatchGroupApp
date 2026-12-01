@@ -1,4 +1,4 @@
-/* GroupMatch app: screens, actions and the swipe deck. */
+/* Full House app: screens, actions and the swipe deck. */
 (() => {
 const S = GM.shared, CFG = window.GM_CONFIG || {};
 const { esc, first, face, portrait, uniq, icon } = S;
@@ -61,8 +61,8 @@ const crew = (g, big) => {
   const h = `<div class="stack ${big ? "lg" : ""}">${fs.map(x => `<span class="av">${x}</span>`).join("")}</div>`;
   return big ? `<div class="stackwrap">${h}</div>` : h;
 };
-const waMsgMatch = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)} from GroupMatch. We matched for ${c ? c.name : "our course"}. Want to set up our group?`;
-const waMsgGroup = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)}, we're in the same ${c ? c.name : ""} group on GroupMatch.`;
+const waMsgMatch = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)} from Full House. We matched for ${c ? c.name : "our course"}. Want to set up our group?`;
+const waMsgGroup = (other, c) => `Hi ${first(other.name)}! It's ${first(st.me.name)}, we're in the same ${c ? c.name : ""} group on Full House.`;
 const waBtn = (phone, text, label) => phone ? `<a class="btn wa sm" href="${esc(S.waLink(phone, text))}" target="_blank" rel="noopener">${icon("wa", "wa")}${label || "WhatsApp"}</a>` : `<span class="hint">No number yet</span>`;
 
 /* ---------- loading data ---------- */
@@ -205,15 +205,15 @@ const HOW = [
   ["Swipe on people and groups", "See solo classmates and groups with open spots, ranked by how well you'd work together.", "swipe"],
   ["Match, then say hi", "When it's mutual, you're a group. One tap opens WhatsApp with a message ready to send.", "match"]
 ];
-/* the slot machine on the landing page: luck vs GroupMatch */
+/* the slot machine on the landing page: luck vs Full House */
 const REEL_GOOD = [["Maria Santos", "Top grade goal · free Tue & Wed", "u1"], ["Lucas Moreau", "Writes the report · same goal", "u4"], ["Daniel Okafor", "Data & Excel · never late", "u6"]];
 const REEL_BAD = [["Ghost", "No reply since week 1", "x1"], ["Tom", "Never free when you are", "x2"], ["Emma", "Just wants to pass", "x3"], ["Jake", "Starts the night before", "x4"], ["Rui", "Vanishes before presentations", "x5"], ["Sara", "Different goal, different pace", "x6"]];
 const tile = ([n, t, id], good) => `<div class="tile"><img class="dith" src="${GM.dither.orb(id, 128, 96, 2, n === "?" ? "?" : S.initials(n), true)}" alt=""><b>${esc(n === "?" ? "Teammate" : first(n))}</b><small class="${good === undefined ? "" : good ? "ok" : "bad"}">${esc(t)}</small></div>`;
 function slotMachine() {
   return `<div class="slotm" id="slotm"><div class="sm-head"><span>Statistics I · group of 3</span><span id="sm-mode">Pick how to form it</span></div>
     <div class="reels">${[0, 1, 2].map(i => `<div class="reel"><div class="strip">${tile(["?", "Who will you get?", "q" + i])}</div></div>`).join("")}</div>
-    <div class="sm-res" id="sm-res" aria-live="polite"><b>Team fit <span id="sm-fit">?</span></b><small id="sm-msg">Leave it to luck, or let GroupMatch pick.</small></div>
-    <div class="sm-btns"><button class="btn ghost" data-a="spin" data-x="luck">${icon("dice")}Leave it to luck</button><button class="btn" data-a="spin" data-x="match">${icon("check")}Use GroupMatch</button></div></div>`;
+    <div class="sm-res" id="sm-res" aria-live="polite"><b>Team fit <span id="sm-fit">?</span></b><small id="sm-msg">Leave it to luck, or let Full House pick.</small></div>
+    <div class="sm-btns"><button class="btn ghost" data-a="spin" data-x="luck">${icon("dice")}Leave it to luck</button><button class="btn" data-a="spin" data-x="match">${icon("check")}Use Full House</button></div></div>`;
 }
 let spinning = false;
 function spin(mode) {
@@ -223,7 +223,7 @@ function spin(mode) {
   let pick;
   if (mode === "match") pick = REEL_GOOD.map(x => [x, true]);
   else { const bad = shuffle(REEL_BAD), good = shuffle(REEL_GOOD); pick = shuffle([[bad[0], false], [bad[1], false], Math.random() < .5 ? [good[0], true] : [bad[2], false]]); }
-  $("#sm-mode").textContent = mode === "match" ? "GroupMatch" : "Luck";
+  $("#sm-mode").textContent = mode === "match" ? "Full House" : "Luck";
   $("#sm-fit").textContent = "…"; $("#sm-msg").textContent = "Spinning…"; box.classList.remove("win", "lose");
   const reels = box.querySelectorAll(".reel"), H = reels[0].clientHeight;
   reels.forEach((r, i) => {
@@ -257,12 +257,12 @@ function welcome() {
   return `<div class="landing"><div class="lgrid"><div>
     <span class="pill"><i></i>For university group projects</span>
     <h1 class="display">Stop leaving your grade to <em>luck.</em></h1>
-    <p class="lead">GroupMatch finds the classmates and groups who share your goals, your schedule and your standards. No luck needed.</p>
+    <p class="lead">Full House finds the classmates and groups who share your goals, your schedule and your standards. No luck needed.</p>
     <div class="signin">${form}</div></div>
     ${slotMachine()}</div>
     <section class="sect" aria-labelledby="why-h">
       <h2 class="big" id="why-h">Group projects shouldn't be a lottery.</h2>
-      <p class="sl">Every semester it's the same story. If any of these sound familiar, GroupMatch is for you.</p>
+      <p class="sl">Every semester it's the same story. If any of these sound familiar, Full House is for you.</p>
       <div class="feats probs">${tiles(PROBS)}</div>
     </section>
     <section class="sect" aria-labelledby="how-h">
@@ -286,7 +286,7 @@ function statusCard(c) {
   const dots = Array.from({ length: Math.min(mg.target_size, 6) }, (_, i) => fs[i] ? `<span class="f">${fs[i]}</span>` : "<span></span>").join("");
   const names = [...others.map(m => first(m.name)), ...(mg.offline_count ? [plural(mg.offline_count, "friend")] : [])];
   const need = mg.target_size - mg.size;
-  return seg + `<div class="status"><div class="grow"><b>${esc(mg.name || "Your group")} · ${mg.size}/${mg.target_size}</b><small>${esc(names.length ? "You + " + names.join(", ") : "Just you so far")} · ${need > 0 ? "needs " + need + " more" : "complete"}${mg.want.length ? " · wants " + esc(mg.want.join(", ")) : ""}</small></div><div class="slots">${dots}</div><button class="edit" data-a="team">Edit</button></div>`;
+  return seg + `<div class="status"><div class="grow"><b>${esc(mg.name || "Your group")} · ${mg.size}/${mg.target_size}</b><small>${esc(names.length ? "You + " + names.join(", ") : "Just you so far")} · ${need > 0 ? "needs " + need + " more" : "full house"}${mg.want.length ? " · wants " + esc(mg.want.join(", ")) : ""}</small></div><div class="slots">${dots}</div><button class="edit" data-a="team">Edit</button></div>`;
 }
 const stamps = `<div class="stamp yes">Interested</div><div class="stamp no">Skip</div>`;
 const whyRow = it => it.why.length ? `<div class="why">${it.why.slice(0, 2).map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join("")}</div>` : "";
@@ -315,7 +315,7 @@ function swipeScreen() {
   if (!d || st.loading) return `<div class="chips">${chips}</div><div class="spin" role="status" aria-label="Loading"></div>`;
   const full = d.mg && d.mg.size >= d.mg.target_size;
   let stack;
-  if (full) stack = `<div class="empty" style="height:100%;display:grid;place-content:center"><b>Your group is complete</b>Everyone's in for ${esc(c.name)}.<div class="acts" style="justify-content:center"><button class="btn" data-a="tab" data-x="groups">Message your group</button></div></div>`;
+  if (full) stack = `<div class="empty" style="height:100%;display:grid;place-content:center"><b>Full house!</b>Your group is complete for ${esc(c.name)}.<div class="acts" style="justify-content:center"><button class="btn" data-a="tab" data-x="groups">Message your group</button></div></div>`;
   else if (!st.deck.length) stack = `<div class="empty" style="height:100%;display:grid;place-content:center;gap:6px"><b>That's everyone for now</b>New people join all the time. Check back later, or share the app with your class.${d.seen.size ? `<div class="acts" style="justify-content:center"><button class="btn ghost" data-a="again">See the ones I skipped</button></div>` : ""}</div>`;
   else stack = (st.deck[1] ? swCard(st.deck[1], 1) : "") + swCard(st.deck[0]);
   const off = full || !st.deck.length, canUndo = st.lastPass && st.lastPass.cid === st.course;
@@ -355,7 +355,7 @@ function groupsScreen() {
     const mem = g.members.map(m => `<div class="mem"><div class="av">${portrait(m)}</div><div class="nm grow">${esc(m.id === me ? m.name + " (you)" : m.name)}${m.id === g.captain_id ? '<span class="tag">Captain</span>' : ""}<small>${esc([m.degree, m.year].filter(Boolean).join(" · "))}</small></div>
       ${m.id === me ? "" : `<button class="endo-btn ${st.myEnd.has(m.id + ":" + g.course_id) ? "on" : ""}" data-a="endorse" data-x="${m.id}" data-c="${g.course_id}" aria-label="Would work with ${esc(first(m.name))} again">${icon("thumb")}</button>${waBtn(g.PH[m.id], waMsgGroup(m, c))}`}</div>`).join("");
     const off = g.offline_count ? `<div class="mem"><div class="av">${S.friendAv}</div><div class="nm grow">${plural(g.offline_count, "friend")} not on the app<small>Counted in the group size</small></div></div>` : "";
-    return `<div class="card"><div class="row"><div class="grow"><h3 style="font-size:16px">${esc(c.name)}</h3><span class="hint">${esc(g.name || "")}${g.name ? " · " : ""}${g.size}/${g.target_size} people${need > 0 ? " · needs " + need + " more" : " · complete"}</span></div><button class="btn ghost sm" data-a="team" data-c="${g.course_id}">Edit</button></div>
+    return `<div class="card"><div class="row"><div class="grow"><h3 style="font-size:16px">${esc(c.name)}</h3><span class="hint">${esc(g.name || "")}${g.name ? " · " : ""}${g.size}/${g.target_size} people${need > 0 ? " · needs " + need + " more" : " · full house"}</span></div><button class="btn ghost sm" data-a="team" data-c="${g.course_id}">Edit</button></div>
       ${dueLine(c)}
       ${g.whatsapp_link ? `<div class="acts"><a class="btn wa full" href="${esc(g.whatsapp_link)}" target="_blank" rel="noopener">${icon("wa", "wa")}Open group chat on WhatsApp</a></div>` : ""}
       <div style="margin-top:8px">${mem}${off}</div>
@@ -596,7 +596,7 @@ async function celebrate(r, it, cid) {
 
 /* ---------- render ---------- */
 const NAV = [["swipe", "Discover", "layers"], ["requests", "Requests", "inbox"], ["groups", "Groups", "users"], ["me", "Profile", "user"]];
-const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M2 13.5h20M3 17h18" stroke="#f2f0e9" stroke-width="1.6"/><rect x="15" y="5" width="3" height="3" fill="#f2f0e9" opacity=".55"/></svg>`;
+const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3.5" fill="currentColor" transform="rotate(-8 12 12)"/><path d="M8.2 13.2 12 9.6l3.8 3.6v4.3H8.2z" fill="#f2f0e9" transform="rotate(-8 12 12)"/><rect x="11" y="14.6" width="2" height="2.9" fill="currentColor" transform="rotate(-8 12 12)"/></svg>`;
 function renderNav() {
   const badge = k => k === "requests" && st.badge;
   const tabs = $("nav.tabs");
@@ -612,7 +612,7 @@ function render() {
   if (!st.user) body = welcome();
   else if (!st.me) body = `<div class="spin"></div>`;
   else body = { swipe: swipeScreen, requests: requestsScreen, groups: groupsScreen, me: meScreen, admin: adminScreen, setup: setupScreen }[st.tab]();
-  const inApp = signedIn && st.tab !== "setup", name = esc(CFG.APP_NAME || "GroupMatch");
+  const inApp = signedIn && st.tab !== "setup", name = esc(CFG.APP_NAME || "Full House");
   root.innerHTML = `<div class="shell ${inApp ? "in" : ""}">
     ${inApp ? `<aside class="side"><div class="logo">${LOGO}${name}</div><div id="sidenav"></div><div class="foot-note">${api.demo ? `<button class="demo" data-a="demo">Demo mode</button>` : esc(st.user.email)}</div></aside>` : ""}
     <div class="mainwrap"><header class="top"><div class="logo">${LOGO}${name}</div>${api.demo ? `<button class="demo" data-a="demo">Demo</button>` : ""}</header>
