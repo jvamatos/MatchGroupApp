@@ -1,10 +1,10 @@
-/* Blue pixel ("dither") artwork. Shapes are drawn in greyscale on a small canvas,
-   then turned into electric-blue pixels: dark = blue, pure white = white paper, transparent = background.
+/* Felt-green pixel ("dither") artwork. Shapes are drawn in greyscale on a small canvas,
+   then turned into green pixels: dark = green, pure white = white paper, transparent = background.
    People are lottery balls with their initials; illustrations follow the "don't leave it to luck" theme. */
 window.GM = window.GM || {};
 GM.dither = (() => {
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
-  const INK = [37, 71, 244], WHITE = [255, 255, 255], TOP = [223, 229, 239], BOT = [238, 240, 243];
+  const INK = [13, 122, 76], WHITE = [255, 255, 255], TOP = [222, 233, 225], BOT = [238, 241, 236];
   const cache = new Map();
   const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h || 1; };
   const rng = seed => { let s = hash(seed) % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };

@@ -625,7 +625,8 @@ function burst(x, y, n = 18) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (let i = 0; i < n; i++) {
     const d = document.createElement("i"); d.className = "px"; d.style.left = x + "px"; d.style.top = y + "px";
-    if (i % 3 === 0) d.style.background = "#9fb0ff";
+    d.style.background = ["#0d7a4c", "#c8283c", "#c99a1e", "#16925c"][i % 4];
+    if (i % 2) d.style.borderRadius = "50%";
     document.body.appendChild(d);
     const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 160;
     d.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.4)`, opacity: 0 }], { duration: 600 + Math.random() * 500, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = () => d.remove();
